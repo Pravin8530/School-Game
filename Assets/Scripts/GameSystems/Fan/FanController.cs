@@ -5,7 +5,7 @@ public class FanController : MonoBehaviour
 
     [SerializeField] private float rotatingAngle = 90f;
     public float targetAngle;
-    public float[] speed = { 300f, 600f, 900f, 1200f };
+    public float[] speed = { 300f, 600f, 900f, 2000f };
     public int speedIndex;
     public float targetSpeed;
     public GameObject rope;

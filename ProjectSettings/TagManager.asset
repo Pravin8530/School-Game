@@ -12,6 +12,7 @@ TagManager:
   - FusePoint
   - Teacher
   - Flag
+  - Rope
   layers:
   - Default
   - TransparentFX
@@ -26,7 +27,7 @@ TagManager:
   - InspectItem
   - Ground
   - BlockLayer
-  - 
+  - FanLayer
   - 
   - 
   - 

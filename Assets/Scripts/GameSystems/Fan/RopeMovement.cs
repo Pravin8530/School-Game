@@ -8,7 +8,7 @@ public class RopeMovement : MonoBehaviour
     public FanController fanController;
     public Rigidbody[] joints;
     public float force =20f;
-    public float maxSpeed =1200f;
+    public float maxSpeed =2000f;
     void Start()
     {
         
