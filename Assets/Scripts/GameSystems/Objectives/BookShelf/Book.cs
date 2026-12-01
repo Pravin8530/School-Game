@@ -9,21 +9,38 @@ public class Book : MonoBehaviour, IInteractables
 
     [Header("Settings")]
     [SerializeField] private float moveSpeed = 12f;
+    [SerializeField] private float interactCooldown = 0.15f;
 
     [Header("References")]
     public BookShelf bookShelf;
     public string bookColor;
-    public bool IsOnShelf { get; set; }
+
+    public bool IsOnShelf => bookShelf != null && transform.IsChildOf(bookShelf.transform);
 
     private Transform targetSlot;
+    private float lastInteractTime = -10f;
 
     public void Interact(InventoryNew inventory)
     {
-        IsHolding = !IsHolding;
+        if (Time.time - lastInteractTime < interactCooldown)
+            return;
+         
+         if (!IsHolding && !IsOnShelf)
+            return;
+         
+        lastInteractTime = Time.time;
 
-        if (IsHolding)
+        if (!IsHolding)
         {
+            IsHolding = true;
             targetSlot = null;
+
+            SetPickableEnabled(false);
+            SetPhysicsKinematic(true);
+
+            inventory?.RemoveHeldItem(gameObject);
+            transform.SetParent(null);
+
             bookShelf?.OnBookPickedUp(this);
             PlayerStateManager.Instance?.SetState(PlayerStateManager.PlayerState.BookInteract);
             return;
@@ -32,41 +49,32 @@ public class Book : MonoBehaviour, IInteractables
         bool placedOnShelf = bookShelf != null && bookShelf.TryPlaceBook(this, transform.position);
 
         inventory?.RemoveHeldItem(gameObject);
-        transform.SetParent(null);
-
-        Pickable pickable = GetComponent<Pickable>();
-        WorldItem worldItem = GetComponent<WorldItem>();
-        Rigidbody rb = GetComponent<Rigidbody>();
-        Collider col = GetComponent<Collider>();
+        IsHolding = false;
 
         if (placedOnShelf)
         {
-            if (pickable != null) Destroy(pickable);
-            if (worldItem != null) Destroy(worldItem);
-
-            if (rb != null)
-            {
-                rb.isKinematic = true;
-                rb.useGravity = false;
-            }
+            SetPickableEnabled(false);
+            SetPhysicsKinematic(true);
         }
         else
         {
-            targetSlot = null;
-            if (pickable != null) pickable.ResetPickup();
-
-            if (rb != null)
-            {
-                rb.isKinematic = false;
-                rb.useGravity = true;
-            }
+            DropBook(inventory);
+            return;
         }
 
-        if (col != null)
-        {
-            col.enabled = true;
-            col.isTrigger = false;
-        }
+        PlayerStateManager.Instance?.SetState(PlayerStateManager.PlayerState.Normal);
+    }
+
+    public void DropBook(InventoryNew inventory)
+    {
+        IsHolding = false;
+        targetSlot = null;
+
+        inventory?.RemoveHeldItem(gameObject);
+        transform.SetParent(null);
+
+        SetPhysicsKinematic(false);
+        SetPickableEnabled(true);
 
         PlayerStateManager.Instance?.SetState(PlayerStateManager.PlayerState.Normal);
     }
@@ -78,15 +86,14 @@ public class Book : MonoBehaviour, IInteractables
 
         targetPosition.y = transform.position.y;
 
-        transform.position = Vector3.Lerp(
-            transform.position,
-            targetPosition,
-            moveSpeed * Time.deltaTime
-        );
+        if (bookShelf != null)
+            targetPosition = bookShelf.ClampPositionToShelf(targetPosition);
 
+        transform.position = Vector3.Lerp(transform.position, targetPosition, moveSpeed * Time.deltaTime);
         bookShelf?.OnBookHover(transform.position);
     }
 
+   
     public void SetTargetSlot(Transform slot)
     {
         targetSlot = slot;
@@ -97,35 +104,46 @@ public class Book : MonoBehaviour, IInteractables
         if (IsHolding || targetSlot == null)
             return;
 
-        transform.position = Vector3.Lerp(
-            transform.position,
-            targetSlot.position,
-            moveSpeed * Time.deltaTime
-        );
+        transform.position = Vector3.Lerp(transform.position, targetSlot.position, moveSpeed * Time.deltaTime);
+        transform.rotation = Quaternion.Slerp(transform.rotation, targetSlot.rotation, moveSpeed * Time.deltaTime);
 
-        transform.rotation = Quaternion.Lerp(
-            transform.rotation,
-            targetSlot.rotation,
-            moveSpeed * Time.deltaTime
-        );
-
-        if (Vector3.Distance(transform.position, targetSlot.position) < 0.01f)
+        // if (Vector3.Distance(transform.position, targetSlot.position) < 0.01f)
+        // {
+        //     transform.SetPositionAndRotation(targetSlot.position, targetSlot.rotation);
+        //     targetSlot = null;
+        // }
+        if (Vector3.Distance(transform.position, targetSlot.position) < 0.01f &&
+            Quaternion.Angle(transform.rotation, targetSlot.rotation) < 0.5f)
         {
             transform.SetPositionAndRotation(targetSlot.position, targetSlot.rotation);
             targetSlot = null;
         }
     }
 
-    public void RemoveFromInventory(InventoryNew inventory)
+    private void SetPickableEnabled(bool enabled)
     {
-        inventory?.RemoveHeldItem(gameObject);
-        transform.SetParent(null);
+        Pickable pickable = GetComponent<Pickable>();
+        if (pickable == null)
+            return;
 
+        if (!enabled)
+            pickable.ResetPickup();
+
+        pickable.enabled = enabled;
+
+        if (enabled)
+            pickable.ResetPickup();
+    }
+
+    private void SetPhysicsKinematic(bool kinematic)
+    {
         Rigidbody rb = GetComponent<Rigidbody>();
         if (rb != null)
         {
-            rb.isKinematic = true;
-            rb.useGravity = false;
+            rb.isKinematic = kinematic;
+            rb.useGravity = !kinematic;
+            rb.linearVelocity = Vector3.zero;
+            rb.angularVelocity = Vector3.zero;
         }
 
         Collider col = GetComponent<Collider>();
@@ -134,5 +152,37 @@ public class Book : MonoBehaviour, IInteractables
             col.enabled = true;
             col.isTrigger = false;
         }
+    }
+
+    public void PlaceOnShelf(InventoryNew inventory)
+    {
+        if (bookShelf == null) return;
+
+        bool placed = bookShelf.TryPlaceBook(this, transform.position);
+        if (!placed) return;
+
+        IsHolding = false;
+       // targetSlot = null;
+
+        inventory?.RemoveHeldItem(gameObject);
+        transform.SetParent(bookShelf.transform, true);
+
+        Pickable pickable = GetComponent<Pickable>();
+        if (pickable != null)
+        {
+            pickable.ResetPickup();
+            pickable.enabled = false;
+        }
+
+        Rigidbody rb = GetComponent<Rigidbody>();
+        if (rb != null)
+        {
+            rb.isKinematic = true;
+            rb.useGravity = false;
+            rb.linearVelocity = Vector3.zero;
+            rb.angularVelocity = Vector3.zero;
+        }
+
+        PlayerStateManager.Instance?.SetState(PlayerStateManager.PlayerState.Normal);
     }
 }

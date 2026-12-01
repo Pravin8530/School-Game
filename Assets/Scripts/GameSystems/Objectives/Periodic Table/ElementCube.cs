@@ -37,6 +37,8 @@ public class ElementCube : MonoBehaviour, IPickable
     { 
         if(onBoard) return; // Prevent interaction if the cube is already on the board
         PlayerStateManager.Instance.SetState(PlayerStateManager.PlayerState.HasImportantItem);
+        //  if(PlayerStateManager.Instance.currentState == PlayerStateManager.PlayerState.HasImportantItem)
+        //     return;
 
         InventoryNew inventory = hand.GetComponentInParent<InventoryNew>();
 

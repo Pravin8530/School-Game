@@ -14,7 +14,8 @@ public class PlayerInteract : MonoBehaviour
     private InventoryNew inventoryNew;
     public ElementCube heldElement;
     private Book heldBook;
-
+    public float minHoldDistance = 1f;
+    public float maxHoldDistance = 3f;
 
     [SerializeField] private LayerMask ignoreLayer;
 
@@ -53,22 +54,34 @@ public class PlayerInteract : MonoBehaviour
 
         int highestPriority = -1;
 
+        // foreach (RaycastHit hit in hits)
+        // {
+
+        //     DetectInteraction(hit, ref highestPriority);
+        //     DetectPickable(hit);
+
+        //     if (currentInteractable != null || targetPickable != null)
+        //     {
+        //         break;
+
+        //     }
+
+        //     if (!hit.collider.isTrigger)
+        //     {
+        //         break;
+        //     }
+        // }
         foreach (RaycastHit hit in hits)
         {
-
             DetectInteraction(hit, ref highestPriority);
-            DetectPickable(hit);
+            // if (hit.collider.GetComponent<Book>() == null)
+            //     DetectPickable(hit);
+            Book hitBook = hit.collider.GetComponentInParent<Book>();
+            if (hitBook == null || !hitBook.IsOnShelf)
+                DetectPickable(hit);
 
-            if (currentInteractable != null || targetPickable != null)
-            {
-                break;
-
-            }
-
-            if (!hit.collider.isTrigger)
-            {
-                break;
-            }
+            if (currentInteractable != null || targetPickable != null) break;
+            if (!hit.collider.isTrigger) break;
         }
 
 
@@ -77,9 +90,12 @@ public class PlayerInteract : MonoBehaviour
         {
             if (heldBook.isHolding)
             {
-                Vector3 target = ray.origin +
-                                (ray.direction * heldBook.distanceFromCamera);
+                // Vector3 target = ray.origin +
+                //                 (ray.direction * heldBook.distanceFromCamera);
 
+                // heldBook.MoveWithRay(target);
+                float dist = Mathf.Clamp(heldBook.distanceFromCamera, minHoldDistance, Mathf.Min(maxHoldDistance, interactDistance));
+                Vector3 target = ray.origin + (ray.direction * dist);
                 heldBook.MoveWithRay(target);
             }
             else
@@ -96,13 +112,13 @@ public class PlayerInteract : MonoBehaviour
         IInteractables interactable =
                 hit.collider.GetComponent<IInteractables>();
 
-        if (interactable != null)
+        if (interactable != null && interactable.Priority >= highestPriority)
         {
-            if (interactable.Priority > highestPriority)
-            {
-                highestPriority = interactable.Priority;
-                currentInteractable = interactable;
-            }
+            // if (interactable.Priority > highestPriority)
+            // {
+            highestPriority = interactable.Priority;
+            currentInteractable = interactable;
+            //}
         }
 
     }
@@ -110,7 +126,7 @@ public class PlayerInteract : MonoBehaviour
     public void DetectPickable(RaycastHit hit)
     {
         IPickable pickable =
-               hit.collider.GetComponent<IPickable>();
+               hit.collider.GetComponentInParent<IPickable>();
 
         if (pickable != null)
         {
@@ -123,7 +139,7 @@ public class PlayerInteract : MonoBehaviour
 
     public void HandleInput()
     {
-        if (PlayerStateManager.Instance.currentState != PlayerStateManager.PlayerState.HasImportantItem)
+        if (PlayerStateManager.Instance != null && PlayerStateManager.Instance.currentState != PlayerStateManager.PlayerState.HasImportantItem)
         {
 
             if (Input.GetKeyDown(KeyCode.Alpha1))
@@ -160,31 +176,61 @@ public class PlayerInteract : MonoBehaviour
         }
 
 
+        // if (Input.GetKeyDown(KeyCode.Q))
+        // {
+        //     inventoryNew.Drop();
+        //     return;
+        // }
+
+
+
+
+        // if (!Input.GetKeyDown(KeyCode.E))
+        //     return;
+
+        // GameObject heldObject = inventoryNew.HeldObject;
+
+        // if (heldObject != null)
+        // {
+        //     Book book = heldObject.GetComponent<Book>();
+
+        //     if (book != null)
+        //     {
+        //         book.Interact(inventoryNew);
+        //         return;
+        //     }
+        // }
         if (Input.GetKeyDown(KeyCode.Q))
         {
+            if (heldBook != null && heldBook.isHolding)
+            {
+                heldBook.Interact(inventoryNew);
+                heldBook = null;
+                return;
+            }
             inventoryNew.Drop();
             return;
         }
 
-
-        
-
         if (!Input.GetKeyDown(KeyCode.E))
             return;
-
-        GameObject heldObject = inventoryNew.HeldObject;
-
-        if (heldObject != null)
+        GameObject heldObj = inventoryNew != null ? inventoryNew.HeldObject : null;
+        if (heldObj != null)
         {
-            Book book = heldObject.GetComponent<Book>();
-
-            if (book != null)
+            Book heldInvBook = heldObj.GetComponent<Book>();
+            if (heldInvBook != null && heldInvBook.bookShelf != null &&
+                heldInvBook.bookShelf.IsNearShelf(heldObj.transform.position))
             {
-                book.Interact(inventoryNew);
+                heldInvBook.PlaceOnShelf(inventoryNew);
                 return;
             }
         }
-
+        // ADD THIS: while holding a book, E only talks to the book
+        if (heldBook != null && heldBook.isHolding)
+        {
+            TryInteract();
+            return;
+        }
         // Normal world pickup
         if (TryPickup())
             return;
@@ -195,34 +241,34 @@ public class PlayerInteract : MonoBehaviour
 
 
     bool TryPickup()
-    {     
-        if (targetPickable == null)
+    {
+        if (targetPickable == null || inventoryNew == null)
             return false;
         targetPickable.Interact(inventoryNew.hand);
         return true;
     }
 
 
-    
 
-    void TryInteract()
-    { 
-        if (heldBook != null)
+    private void TryInteract()
+    {
+        if (heldBook != null && heldBook.isHolding)
         {
-            heldBook.Interact(inventoryNew);
-            heldBook = null;
+            if (heldBook.bookShelf != null && heldBook.bookShelf.IsNearShelf(heldBook.transform.position))
+            {
+                heldBook.Interact(inventoryNew);
+                if (!heldBook.isHolding)
+                    heldBook = null;
+            }
             return;
         }
 
         if (currentInteractable == null)
             return;
 
-        Book book = currentInteractable as Book;
-
-        if (book != null)
-        {
+        if (currentInteractable is Book book)
             heldBook = book;
-        }
+
         currentInteractable.Interact(inventoryNew);
     }
 

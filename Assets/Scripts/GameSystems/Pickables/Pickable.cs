@@ -1,6 +1,4 @@
 using System.Collections;
-using NUnit.Framework;
-using Unity.VisualScripting;
 using UnityEngine;
 
 public class Pickable : MonoBehaviour, IPickable
@@ -62,16 +60,19 @@ public class Pickable : MonoBehaviour, IPickable
     public void Interact(Transform hand)
     {
         if (isPickedup) return;
+        //added new
+        Book book = GetComponent<Book>();
+        if (book != null && book.IsOnShelf) return;
 
         if (PlayerStateManager.Instance != null &&
             PlayerStateManager.Instance.currentState == PlayerStateManager.PlayerState.HasImportantItem)
             return;
 
         Book heldBook = FindFirstObjectByType<Book>();
-        if (heldBook != null && heldBook.IsHolding)
-        {
-            heldBook.Interact(hand.GetComponentInParent<InventoryNew>());
-        }
+        // if (heldBook != null && heldBook.IsHolding)
+        // {
+        //     heldBook.Interact(hand.GetComponentInParent<InventoryNew>());
+        // }
 
         AddressablesAudioManager.Instance?.PlaySfx("PickUp");
         PlayerStateManager.Instance?.SetState(PlayerStateManager.PlayerState.HoldingItem);
@@ -145,15 +146,24 @@ public class Pickable : MonoBehaviour, IPickable
 
 
     public void ResetPickup()
-    { 
-        if(pickupRoutine != null)
+    {
+        if (pickupRoutine != null)
         {
-             StopCoroutine(pickupRoutine);
-             pickupRoutine=null;
+            StopCoroutine(pickupRoutine);
+            pickupRoutine = null;
 
         }
-        playerHand =null;
+        playerHand = null;
         isPickedup = false;
+   
 
+    //aded new
+        if (rb != null)
+        {
+            rb.isKinematic = false;
+            rb.useGravity = true;
+            rb.linearVelocity = Vector3.zero;
+            rb.angularVelocity = Vector3.zero;
+        }
     }
 }
