@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 3313132157256204990}
   - component: {fileID: 2268699571792599191}
   - component: {fileID: 8621559669531425135}
+  - component: {fileID: -8687250856864538205}
   m_Layer: 0
   m_Name: SM_wall (1)
   m_TagString: Untagged
@@ -91,3 +92,24 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &-8687250856864538205
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7339379863666006958}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 3.000002, y: 3.0000026, z: 0.25007507}
+  m_Center: {x: 1.5000002, y: 1.4999987, z: 0.0054632477}

@@ -9,16 +9,12 @@ public class PasswordText : MonoBehaviour
         
     }
 
-    // Update is called once per frame
-    void Update()
-    {
-        
-    }
-
+   
    public void UpdatePasswordText(List<Book> currentBookSequence)
     { 
         for (int i = 0; i < currentBookSequence.Count; i++)
-        {
+        { 
+
             passwordText[i].text = currentBookSequence[i].bookColor.ToString();
         }
     }

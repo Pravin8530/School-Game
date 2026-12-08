@@ -30,7 +30,8 @@ public class Circuit : MonoBehaviour, IInteractables
     }
 
     public void Interact(InventoryNew inventory)
-    {
+    { 
+        Debug.Log("Interacting with Circuit");
         Transform cell = hand.Find("Cell");
          
         if (cell == null)

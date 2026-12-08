@@ -4,11 +4,11 @@
 - Active scene:
   - Name: Design
   - Tags:
-    - Untagged, Respawn, Finish, EditorOnly, MainCamera, Player, GameController, CinemachineTarget, book, ChillSpots, Enemy, Ladder, FusePoint, Teacher, Flag, Rope
+    - Untagged, Respawn, Finish, EditorOnly, MainCamera, Player, GameController
   - Layers:
-    - Default, TransparentFX, Ignore Raycast, Water, UI, PP, Books, Player, Window, InspectItem, Ground, BlockLayer, FanLayer
+    - Default, TransparentFX, Ignore Raycast, Water, UI
 - Active game object:
-  - Name: Book (1)
-  - Tag: book
-  - Layer: Books
+  - Name: PeriodicTableCollapse
+  - Tag: Untagged
+  - Layer: Default
 <!-- UNITY CODE ASSIST INSTRUCTIONS END -->

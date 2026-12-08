@@ -7,7 +7,7 @@ public class PeriodicTableCollapse : MonoBehaviour
     public static PeriodicTableCollapse instance;
 
     [Header("Only this group will fall")]
-    public Transform tableGroup; // drag ONLY 'Periodic Table Ghost (1)' here
+    public Transform tableGroup; 
 
     public float initialDelay = 0.4f;
     public float perCubeDelay = 0.03f;
