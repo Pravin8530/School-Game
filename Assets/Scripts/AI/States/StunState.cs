@@ -10,11 +10,8 @@ public class StunState : ITeacherState
     private NavMeshAgent agent;
     private float stunDuration;
     private float timer;
-
     private bool isStunned ;
-
-
-
+ 
     public StunState(TeacherController teacher, float duration)
     {
         this.teacher = teacher;
@@ -56,8 +53,6 @@ public class StunState : ITeacherState
     public void Exit()
     {
         agent.isStopped = false;
-
-
     }
 
     

@@ -13,7 +13,7 @@ public class RopePuzzleHandle : MonoBehaviour
   bool isRotating;
   bool hasRotated;
   
-   
+   public DoorController doorController;
 
     void Start()
     {
@@ -46,6 +46,7 @@ public class RopePuzzleHandle : MonoBehaviour
             yield return null;
 
         }
+        doorController.isDoorLocked = false;
        isRotating =false;
        transform.rotation = endRotation;
        hasRotated =true;

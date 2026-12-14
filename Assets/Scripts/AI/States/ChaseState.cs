@@ -8,7 +8,7 @@ public class ChaseState : ITeacherState
     private float timer = 0f;
     private float delay = 0f;
     private bool isDoneWaiting = false;
-
+ private bool hasSetSearchTarget =false;
     public ChaseState(TeacherController teacher)
     {
         this.teacher = teacher;
@@ -16,15 +16,16 @@ public class ChaseState : ITeacherState
     }
 
     public void Enter()
-    {
+    { 
+        agent.speed = teacher.chaseSpeed;
         if (teacher.CurrentState is VadaPawState) return;
 
+
         teacher.teacherAnimation.PlayAnimation(teacher.teacherAnimation.supriseClip, 0.15f);
-
-
         agent.isStopped = true;
         timer = 0f;
         isDoneWaiting = false;
+        hasSetSearchTarget = false;
 
         if (Time.time - teacher.lastSeenTimer < teacher.memoryTime)
         {
@@ -34,13 +35,13 @@ public class ChaseState : ITeacherState
         {
             delay = teacher.firstNoticeTime; // 2.0 seconds
         }
-
         teacher.lastSeenTimer = Time.time;
     }
 
 
     public void Update()
-    {
+    { 
+
         if (!isDoneWaiting)
         {
             timer += Time.deltaTime;
@@ -71,20 +72,52 @@ public class ChaseState : ITeacherState
             teacher.lastKnownPosition = teacher.player.transform.position;
             agent.SetDestination(teacher.player.transform.position);
         }
+//         else
+//         {
 
-        else
+//             if (agent.destination != teacher.lastKnownPosition)
+//             {
+//                 agent.SetDestination(teacher.lastKnownPosition);
+//                 NavMeshPath debugPath = new NavMeshPath();
+//                 bool found = agent.CalculatePath(teacher.lastKnownPosition, debugPath);
+
+//                 Debug.Log($"Target: {teacher.lastKnownPosition} | Found: {found} | Status: {debugPath.status}");
+//                 Debug.Log(
+//                            $"Path: {agent.pathStatus} | " +
+//                           $"HasPath: {agent.hasPath} | " +
+//                           $"Remaining: {agent.remainingDistance} | " +
+//                          $"Velocity: {agent.velocity.magnitude}"
+// );
+
+//                 AddressablesAudioManager.Instance.FadeMusic(3f);
+//             }
+//             if (!agent.pathPending  && agent.remainingDistance <= agent.stoppingDistance )
+//             {
+//                 teacher.ChangeState(new SearchState(teacher));
+             
+//             }
+//         }
+
+else
+{
+    if (!hasSetSearchTarget)
+    {
+        Vector3 targetPos = teacher.lastKnownPosition;
+        if (NavMesh.SamplePosition(teacher.lastKnownPosition, out NavMeshHit hit, 2.0f, NavMesh.AllAreas))
         {
-
-            if (agent.destination != teacher.lastKnownPosition)
-            {
-                agent.SetDestination(teacher.lastKnownPosition);
-                AddressablesAudioManager.Instance.FadeMusic(4f);
-            }
-            if (!agent.pathPending && agent.remainingDistance <= agent.stoppingDistance)
-            {
-                teacher.ChangeState(new SearchState(teacher));
-            }
+            targetPos = hit.position;
         }
+
+        agent.SetDestination(targetPos);
+        hasSetSearchTarget = true;
+        AddressablesAudioManager.Instance.FadeMusic(3f);
+    }
+
+    if (!agent.pathPending && agent.hasPath && agent.remainingDistance <= Mathf.Max(agent.stoppingDistance, 0.5f))
+    {
+        teacher.ChangeState(new SearchState(teacher));
+    }
+}
 
     }
 

@@ -53,6 +53,11 @@ public class TeacherController : MonoBehaviour
 
  
     public Transform vadapawPos; 
+ //speed
+ public float normalSpeed = 3f;
+ public float chaseSpeed = 4.5f;
+ public float searchSpeed = 2f;
+
 
     void Start()
     {
@@ -66,27 +71,20 @@ public class TeacherController : MonoBehaviour
         currentState?.Exit();
         currentState = userState;
         currentState?.Enter();
-
     }
 
     void Update()
     {    
         currentState?.Update();
-
+ 
+         //rotates towards player slowly
         if (isLooking)
         {
-
             Vector3 directionVector3 = player.transform.position - transform.position;
             directionVector3.y = 0;
-
-
             currentRotation = transform.rotation;
-
             Quaternion direction = Quaternion.LookRotation(directionVector3);
-
             transform.rotation = Quaternion.Slerp(currentRotation, direction, 10f * Time.deltaTime);
-
-
         }
     }
 
@@ -103,11 +101,22 @@ public class TeacherController : MonoBehaviour
         {
             if (Vector3.Angle(transform.forward, dirToPlayer.normalized) < viewAngle / 2f)
             {
-                if (!Physics.Raycast(transform.position + Vector3.up, dirToPlayer.normalized, distanceToPlayer, obstacleMask))
-                {
-                    lastKnownPosition = player.transform.position;
-                    return true;
-                }
+                // if (!Physics.Raycast(transform.position + Vector3.up, dirToPlayer.normalized, distanceToPlayer, obstacleMask))
+                // {
+                //     lastKnownPosition = player.transform.position;
+                //     return true;
+                // }
+
+                if (Physics.Raycast(transform.position + Vector3.up,
+    dirToPlayer.normalized, out RaycastHit hit,
+    distanceToPlayer, obstacleMask))
+{
+    Debug.Log("VISION BLOCKED BY: " + hit.collider.name);
+    return false;
+}
+
+lastKnownPosition = player.transform.position;
+return true;
             }
         }
 
@@ -119,7 +128,6 @@ public class TeacherController : MonoBehaviour
     {
         isLooking = true;
         Debug.Log("isLooking at the player");
-
     }
 
 

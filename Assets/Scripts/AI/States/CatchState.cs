@@ -20,20 +20,17 @@ public class CatchState : ITeacherState
     public void Enter()
     {  
         if(teacher.CurrentState is VadaPawState)return;
-         
         Debug.Log("Die Motherfucker!");
         agent.isStopped = true;
         agent.ResetPath();
 
         timer = 0f;
         playerHidden = false;
-
        teacher.teacherAnimation.PlayAnimation(teacher.teacherAnimation.catchClip, 0.15f);
     }
 
     public void Update()
     {
-
 
         timer += Time.deltaTime;
 
@@ -44,7 +41,6 @@ public class CatchState : ITeacherState
             if (teacher.player != null)
             {
                 teacher.player.SetActive(false);
-                Debug.Log("Player has disappeared. Game Over / Reset state.");
             }
 
             teacher.ChangeState(new PetrolState(teacher));

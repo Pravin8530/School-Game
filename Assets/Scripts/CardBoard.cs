@@ -58,7 +58,8 @@ public class CardBoard : MonoBehaviour, IInteractables
         }
         else
         {
-             Player.transform.position = outsidePosition.position;
+             //Player.transform.position = outsidePosition.position;
+             Teleport(outsidePosition.position, outsidePosition.transform.rotation);
             playerScript.SetForcedCrouch(false);
             playerScript.CrouchCameraHeightMultiplier =
                 originalCameraMultiplier;
@@ -76,11 +77,12 @@ public class CardBoard : MonoBehaviour, IInteractables
 
 
 
-    private void Teleport(Vector3 position, quaternion rotation)
+    private void Teleport(Vector3 position, Quaternion rotation)
     {
         controller.enabled = false;
         Player.transform.position = position;
-        Player.transform.rotation = rotation;
+       // Player.transform.rotation = rotation;
+        Player.transform.rotation = Quaternion.Euler(0f, rotation.eulerAngles.y, 0f);
         controller.enabled = true;
     }
 }

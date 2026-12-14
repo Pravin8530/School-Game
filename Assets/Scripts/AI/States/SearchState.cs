@@ -25,7 +25,7 @@ public class SearchState : ITeacherState
   
     public void Enter()
     {
-         
+          agent.speed = teacher.searchSpeed;
         Debug.Log("Investigating sound location");
         stateTimer = 0f;
         reachedDestination = false;

@@ -375,7 +375,6 @@ namespace StarterAssets
                 if (staminaRegenTimer > 0f)
                 {
                     staminaRegenTimer -= staminaRegenRate * Time.deltaTime;
-                    Debug.Log(staminaRegenTimer);
                 }
 
                 if (currentStamina >= maxStamina)
@@ -576,8 +575,9 @@ namespace StarterAssets
         }
 
         private void Climb()
-        {
+        { 
             float input = _input.move.y;
+
             if (input < 0f && Grounded)
             {
                 IsClimbing = false;

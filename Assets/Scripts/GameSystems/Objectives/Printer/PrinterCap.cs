@@ -14,7 +14,8 @@ public class PrinterCap : MonoBehaviour, IInteractables
     [SerializeField] private GameObject printedPaperPrefab;
     [SerializeField] private Transform printExitLocation;
     [SerializeField] private  MovePrinter  shakePrinter;
-
+ 
+   public bool printingInProgress = false; 
 
     private bool isOpen;
     private bool isPrinting;
@@ -92,10 +93,11 @@ public class PrinterCap : MonoBehaviour, IInteractables
     {
         isPrinting = true;
         string identityName = placedPaper.GetPaperName();
-
+  
         isOpen = true;
 
         yield return new WaitForSeconds(0.01f);
+     
 
         placedPaper.transform.SetParent(paperSlot);
         placedPaper.transform.localPosition = Vector3.zero;
@@ -120,16 +122,46 @@ public class PrinterCap : MonoBehaviour, IInteractables
         Destroy(placedPaper.gameObject);
 
         isOpen = true;
+         if(printingInProgress){
 
-         GameObject printedPage = Instantiate(printedPaperPrefab, printExitLocation.position, printExitLocation.rotation);
-         Destroy(printedPage, 1.0f);                   
+          GameObject printedPage = Instantiate(printedPaperPrefab, paperSlot.position, paperSlot.rotation);  
+                 StartCoroutine(PrintSequence(printedPage)); 
+         } 
+          else{
 
-        Paper newPaperScript = printedPage.GetComponent<Paper>();
-        if (newPaperScript != null)
-        {
-            Debug.Log($"Boom! {identityName} Printed!");
-        }
+           GameObject printedPage = Instantiate(printedPaperPrefab, printExitLocation.position, printExitLocation.rotation);
+           //event bus baby
+           GameEventBus.Publish(gameEventType.PapperPrinted, placedPaper.GetPaperName());
 
+           Destroy(printedPage, 1.0f);  
+          }
+                              
+
+      
         isPrinting = false;
     }
+
+
+ private IEnumerator PrintSequence(GameObject placedPaper)
+{
+           float elaspedTime = 0f;
+           float duration = 1.0f; 
+           Vector3 startPos = paperSlot.position;
+           Quaternion startRot = paperSlot.rotation;
+
+              while(elaspedTime < duration)
+              {
+                  elaspedTime += Time.deltaTime;
+                  float t = elaspedTime / duration;
+              placedPaper.transform.position= Vector3.Lerp(startPos-Vector3.up*0.1f, printExitLocation.position, t);
+              placedPaper.transform.rotation = Quaternion.Slerp(startRot, printExitLocation.rotation, t);
+              
+              yield return null;
+              }
+           placedPaper.transform.position = printExitLocation.position;
+           placedPaper.transform.rotation = printExitLocation.rotation;
+           Destroy(placedPaper,1f);
 }
+
+}
+

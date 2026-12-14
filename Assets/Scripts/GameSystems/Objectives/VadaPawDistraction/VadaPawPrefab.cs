@@ -201,7 +201,6 @@ public class VadaPawPrefab : MonoBehaviour
                     Vector3.Lerp(start, end, t) + side * wave);
             }
         }
-        Debug.Log("Actual start: " + line.GetPosition(0));
     }
 
     void WakeUpTeacher()

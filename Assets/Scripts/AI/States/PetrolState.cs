@@ -27,7 +27,7 @@ public class PetrolState : ITeacherState
 
 
     public void Enter()
-    {
+    {  teacherAI.speed = teacher.normalSpeed;
        if(teacher.CurrentState is VadaPawState) return;
 
         Debug.Log("entering Petrol State");

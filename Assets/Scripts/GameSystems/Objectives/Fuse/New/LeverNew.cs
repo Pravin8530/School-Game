@@ -21,45 +21,47 @@ public class LeverNew : MonoBehaviour, IInteractables
   public  Vector3 rotationDir = Vector3.down;
 
   
-  public FuseNew fusebox;
-  public bool puzzleComplete;
+    public FuseNew fusebox;
+    public bool puzzleComplete;
+
     public void Interact(InventoryNew inventory)
-    {
-     isRotating= true;
-      currentDigit = (currentDigit + 1) % maxDigit;
-        Debug.Log("Lever Interacted");    
+    {        
+      if(isRotating) return;
+
+        isRotating= true;
+        currentDigit = (currentDigit + 1) % maxDigit;
         StartCoroutine(RotateLever());
 
     }
    
-   void Update()
-   {
-         if(puzzleComplete)
-         fusebox.OpenDrawer();
-   }
 
     IEnumerator RotateLever()
     {
-        float rotationSpeed = 100f;
+        float rotationSpeed = 200f;
         float rotatedForward = 0f;
    
         while (rotatedForward < rotationAmount)
         {
             float step = rotationSpeed * Time.deltaTime;
-            transform.Rotate(-rotationDir/*Vector3.up*/, step);
+            transform.Rotate(-rotationDir, step);
             rotatedForward += step;
+            yield return null;
         } 
-         puzzleComplete =true;
+        if(fusebox!=null && fusebox.isSolved&&!puzzleComplete){
+            puzzleComplete =true;
+            fusebox.StartCoroutine(fusebox.OpenDrawerRoutine());
+        }
+
           yield return new WaitForSeconds(0.5f);
        
         float rotatedBackward = 0f;
         while (rotatedBackward < rotationAmount)
         {
             float step = rotationSpeed * Time.deltaTime;
-            transform.Rotate(rotationDir/*Vector3.down*/, step);
+            transform.Rotate(rotationDir, step);
             rotatedBackward += step;
+            yield return null;
         } 
-        transform.localEulerAngles = new Vector3(transform.localEulerAngles.x, transform.localEulerAngles.y, transform.localEulerAngles.z);
         isRotating = false;
     }
    
