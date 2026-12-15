@@ -85,7 +85,7 @@ public class LockerPassward : MonoBehaviour
         }
         else
         {
-            Debug.Log("Passward is incorrect!");
+            //Debug.Log("Passward is incorrect!");
         }
     }
   

@@ -149,12 +149,12 @@
             {
                 "type": "UnityEngine.Vector3, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
                 "key": "ShapeBuilder.LastSize.Cube",
-                "value": "{\"m_Value\":{\"x\":0.24977874755859376,\"y\":2.5143778324127199,\"z\":-5.177410125732422}}"
+                "value": "{\"m_Value\":{\"x\":0.16339874267578126,\"y\":0.30330145359039309,\"z\":0.187652587890625}}"
             },
             {
                 "type": "UnityEngine.Vector3, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
                 "key": "ShapeBuilder.LastSize.Stairs",
-                "value": "{\"m_Value\":{\"x\":1.6486892700195313,\"y\":0.35006046295166018,\"z\":0.20561981201171876}}"
+                "value": "{\"m_Value\":{\"x\":2.2112464904785158,\"y\":2.5236713886260988,\"z\":-4.874111175537109}}"
             },
             {
                 "type": "UnityEngine.Vector3, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",

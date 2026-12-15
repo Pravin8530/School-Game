@@ -14,12 +14,13 @@ public class PrinterCap : MonoBehaviour, IInteractables
     [SerializeField] private GameObject printedPaperPrefab;
     [SerializeField] private Transform printExitLocation;
     [SerializeField] private  MovePrinter  shakePrinter;
- 
-   public bool printingInProgress = false; 
-
+  
+    public bool printingInProgress = false; 
     private bool isOpen;
     private bool isPrinting;
-
+    [SerializeField] public bool canPrint=true;
+  
+ 
     private void Update()
     {
         Quaternion targetRotation = Quaternion.Euler(isOpen ? openRotation : closedRotation);
@@ -27,10 +28,11 @@ public class PrinterCap : MonoBehaviour, IInteractables
     }
 
     public void Interact(InventoryNew inventory)
-    {
+    { 
+        if(!canPrint) return;
         if (isPrinting) return;
 //----for picables
-   if (inventory != null)
+       if (inventory != null)
         {
             GameObject paperObj = inventory.HeldObject;
 
@@ -132,10 +134,10 @@ public class PrinterCap : MonoBehaviour, IInteractables
            GameObject printedPage = Instantiate(printedPaperPrefab, printExitLocation.position, printExitLocation.rotation);
            //event bus baby
            GameEventBus.Publish(gameEventType.PapperPrinted, placedPaper.GetPaperName());
-
+           printingCounter();
            Destroy(printedPage, 1.0f);  
           }
-                              
+                            
 
       
         isPrinting = false;
@@ -162,6 +164,24 @@ public class PrinterCap : MonoBehaviour, IInteractables
            placedPaper.transform.rotation = printExitLocation.rotation;
            Destroy(placedPaper,1f);
 }
+
+
+  
+    int counter = 0;
+    public void printingCounter()
+    {
+        counter++;
+         if(counter ==2) 
+         {
+           NoInk();
+         } 
+    }
+
+    private void NoInk()
+    {
+        canPrint = false;
+        GameEventBus.Publish(gameEventType.OutOfInk, "Printer is out of ink!");
+    }
 
 }
 

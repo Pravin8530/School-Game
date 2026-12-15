@@ -177,8 +177,8 @@ public class VadaPawPrefab : MonoBehaviour
         line.positionCount = (path.Count - 1) * pointsPerSegment;
 
 
-        Debug.Log("Expected start: " + path[0]);
-        Debug.Log("World Space: " + line.useWorldSpace);
+        //Debug.Log("Expected start: " + path[0]);
+       // Debug.Log("World Space: " + line.useWorldSpace);
 
         int index = 0;
 
