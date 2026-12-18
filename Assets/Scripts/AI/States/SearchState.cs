@@ -104,7 +104,7 @@ public class SearchState : ITeacherState
         if (teacher.teacherDebug.HeardSoundText != null)
             teacher.teacherDebug.HeardSoundText.text = "Heard Sound: " + teacher.hasHeardSound;
 
-        teacher.isStunned = false;
+       // teacher.isStunned = false;
         if (teacher.teacherDebug.stunedText != null)
             teacher.teacherDebug.stunedText.text = "Stunned: " + teacher.isStunned;
     }

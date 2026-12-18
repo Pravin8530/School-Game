@@ -69,11 +69,7 @@ public class Pickable : MonoBehaviour, IPickable
             return;
 
         Book heldBook = FindFirstObjectByType<Book>();
-        // if (heldBook != null && heldBook.IsHolding)
-        // {
-        //     heldBook.Interact(hand.GetComponentInParent<InventoryNew>());
-        // }
-
+      
         AddressablesAudioManager.Instance?.PlaySfx("PickUp");
         PlayerStateManager.Instance?.SetState(PlayerStateManager.PlayerState.HoldingItem);
 
@@ -129,7 +125,6 @@ public class Pickable : MonoBehaviour, IPickable
         if (inventoryNew != null && worldItem != null)
         {
             inventoryNew.AddItem(worldItem.itemData, gameObject);
-
         }
 
 
@@ -153,11 +148,10 @@ public class Pickable : MonoBehaviour, IPickable
             pickupRoutine = null;
 
         }
+
         playerHand = null;
         isPickedup = false;
-   
 
-    //aded new
         if (rb != null)
         {
             rb.isKinematic = false;

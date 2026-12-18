@@ -6,7 +6,7 @@ public class InkFillSpot : MonoBehaviour, IInteractables
      public int Priority => priority;
      public Transform handlePoint;
      private bool handleInstalled;
-   
+    
    public void Interact(InventoryNew inventory)
     {
           if (inventory == null)

@@ -175,6 +175,10 @@ public class PrinterCap : MonoBehaviour, IInteractables
          {
            NoInk();
          } 
+         if(counter == 3)
+         {
+           LightsOut();
+         }
     }
 
     private void NoInk()
@@ -183,5 +187,9 @@ public class PrinterCap : MonoBehaviour, IInteractables
         GameEventBus.Publish(gameEventType.OutOfInk, "Printer is out of ink!");
     }
 
+     private void LightsOut()
+     {
+        GameEventBus.Publish(gameEventType.LightsOut, "Lights are out!");
+     }
 }
 

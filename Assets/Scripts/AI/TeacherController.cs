@@ -7,6 +7,8 @@ using Unity.Mathematics;
 
 public class TeacherController : MonoBehaviour
 {
+    public UnityEngine.AI.NavMeshAgent agent;
+
     public GameObject player;
     public teacherAnimation teacherAnimation;
     public TeacherDebugUi teacherDebug;
@@ -54,9 +56,9 @@ public class TeacherController : MonoBehaviour
  
     public Transform vadapawPos; 
  //speed
- public float normalSpeed = 3f;
- public float chaseSpeed = 4.5f;
- public float searchSpeed = 2f;
+    public float normalSpeed = 3f;
+    public float chaseSpeed = 4.5f;
+    public float searchSpeed = 2f;
 
 
     void Start()
@@ -67,7 +69,8 @@ public class TeacherController : MonoBehaviour
 
     public void ChangeState(ITeacherState userState)
     {
-         
+             Debug.Log($"STATE CHANGE: {currentState?.GetType().Name} -> {userState.GetType().Name}");
+
         currentState?.Exit();
         currentState = userState;
         currentState?.Enter();
@@ -78,14 +81,18 @@ public class TeacherController : MonoBehaviour
         currentState?.Update();
  
          //rotates towards player slowly
-        if (isLooking)
+
+        if (isLooking && player != null)
         {
-            Vector3 directionVector3 = player.transform.position - transform.position;
-            directionVector3.y = 0;
-            currentRotation = transform.rotation;
-            Quaternion direction = Quaternion.LookRotation(directionVector3);
-            transform.rotation = Quaternion.Slerp(currentRotation, direction, 10f * Time.deltaTime);
+            Vector3 dir = player.transform.position - transform.position;
+            dir.y = 0f;
+             if (dir.sqrMagnitude > 0.0001f)
+             {
+                 Quaternion target = Quaternion.LookRotation(dir.normalized);
+                 transform.rotation = Quaternion.Slerp(transform.rotation, target, 10f * Time.deltaTime);
+             }
         }
+
     }
 
 
@@ -101,24 +108,19 @@ public class TeacherController : MonoBehaviour
         {
             if (Vector3.Angle(transform.forward, dirToPlayer.normalized) < viewAngle / 2f)
             {
-                // if (!Physics.Raycast(transform.position + Vector3.up, dirToPlayer.normalized, distanceToPlayer, obstacleMask))
-                // {
-                //     lastKnownPosition = player.transform.position;
-                //     return true;
-                // }
-
+              
                 if (Physics.Raycast(transform.position + Vector3.up,
-    dirToPlayer.normalized, out RaycastHit hit,
-    distanceToPlayer, obstacleMask))
-{
-    Debug.Log("VISION BLOCKED BY: " + hit.collider.name);
-    return false;
-}
+                      dirToPlayer.normalized, out RaycastHit hit,
+                      distanceToPlayer, obstacleMask))
+                 {
+                    Debug.Log("VISION BLOCKED BY: " + hit.collider.name);
+                      return false;
+                }
 
-lastKnownPosition = player.transform.position;
-return true;
+               lastKnownPosition = player.transform.position;
+                 return true;
             }
-        }
+        } 
 
         return false;
     }
@@ -127,9 +129,14 @@ return true;
     public void LookAtPlayer()
     {
         isLooking = true;
-        Debug.Log("isLooking at the player");
+        if(agent != null) agent.updateRotation = false;
     }
-
+ 
+   public void StopLookingAtPlayer()
+    {
+        isLooking = false;
+        if (agent != null) agent.updateRotation = true;
+    }
 
 
     public void OnHearSound(Vector3 noisePosition)
@@ -140,6 +147,25 @@ return true;
         hasHeardSound = true;
         ChangeState(new SearchState(this));
     }
+
+
+     public float requiredVelocity = 5f;
+
+     private void OnCollisionEnter(Collision collision)
+     {
+        Rigidbody rb = collision.rigidbody;
+
+        if (rb == null) return;
+
+       float speed = rb.linearVelocity.magnitude;
+
+       if (speed >= requiredVelocity)
+       {
+          GetStunned(collision.transform.position);
+       }
+}
+
+
 
 
     public void GetStunned(Vector3 attackerPosition)
@@ -188,6 +214,7 @@ return true;
 
         return mesh;
     }
+
     private void OnDrawGizmosSelected()
     {
         // Draw the yellow distance sphere

@@ -20,14 +20,15 @@ public class StunState : ITeacherState
     }
 
     public void Enter()
-    {  if(teacher.CurrentState is VadaPawState)return;
+    { 
+         if(teacher.CurrentState is VadaPawState)return;
     
         Debug.Log("Teacher is stunned!");
         agent.isStopped = true;
         agent.velocity = Vector3.zero;
-        timer = 2f;
+        timer = 0f;
 
-       teacher.teacherAnimation.PlayAnimation(teacher.teacherAnimation.stunClip,0.15f);
+        teacher.teacherAnimation.PlayAnimation(teacher.teacherAnimation.stunClip,0.15f);
         teacher.isStunned = true;
         teacher.teacherDebug.stunedText.text = "Stunned: " + teacher.isStunned;
 
@@ -41,7 +42,7 @@ public class StunState : ITeacherState
 
         if (timer >= stunDuration)
         {
-            teacher.isStunned = false;
+           // teacher.isStunned = false;
             teacher.teacherDebug.stunedText.text = "Stunned: " + teacher.isStunned;
             teacher.investigationPoint = teacher.lastKnownPosition;
             agent.isStopped = false;

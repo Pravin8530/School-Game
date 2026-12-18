@@ -23,7 +23,7 @@ public class TeacherDebugUi : MonoBehaviour
     {
         ITeacherState currentState = teacher.CurrentState;
 
-        currentState?.Update();
+        //currentState?.Update();
         
         if (currentAiState != null)
         {
