@@ -1,17 +1,25 @@
 
 using System.Collections;
 using StarterAssets;
-using Unity.Mathematics;
 using UnityEngine;
+using DG.Tweening;
 
 public class CardBoard : MonoBehaviour, IInteractables
 {
     public int Priority => 1;
 
-    public Transform DropPosition;
-    public Transform insidePosition;
-    public Transform outsidePosition;
-    public GameObject Player;
+    
+     [Header("Positions")]
+    
+     public Transform insidePosition;
+     public Transform outsidePosition;
+     public GameObject Player;
+
+    [Header("Animation")]
+    public float liftHeight = 0.5f;
+    public float liftDuration = 0.35f;
+    public float fallDuration = 0.3f;
+    public float exitDuration = 0.35f;
 
     private FirstPersonController playerScript;
     private CharacterController controller;
@@ -21,6 +29,8 @@ public class CardBoard : MonoBehaviour, IInteractables
 
     private float originalCameraMultiplier;
 
+    private Vector3 originalPosition;
+
     private void Awake()
     {
         playerScript = Player.GetComponent<FirstPersonController>();
@@ -28,13 +38,14 @@ public class CardBoard : MonoBehaviour, IInteractables
 
         originalCameraMultiplier =
             playerScript.CrouchCameraHeightMultiplier;
+
+        originalPosition = transform.position;
     }
 
     public void Interact(InventoryNew inventory)
     {
         if (transitioning) return;
 
-        transform.position = DropPosition.position;
         StartCoroutine(ToggleCardboard());
     }
 
@@ -44,45 +55,86 @@ public class CardBoard : MonoBehaviour, IInteractables
 
         if (!playerInside)
         {
-            playerScript.CrouchCameraHeightMultiplier = 0.8f;
-            playerScript.SetForcedCrouch(true);
-
-            yield return new WaitForEndOfFrame();
-
-            Teleport(insidePosition.position, insidePosition.transform.rotation);
-
-            PlayerStateManager.Instance.SetState(
-                PlayerStateManager.PlayerState.Hiding);
-
-            playerInside = true;
+            yield return StartCoroutine(EnterBox());
         }
         else
         {
-             //Player.transform.position = outsidePosition.position;
-             Teleport(outsidePosition.position, outsidePosition.transform.rotation);
-            playerScript.SetForcedCrouch(false);
-            playerScript.CrouchCameraHeightMultiplier =
-                originalCameraMultiplier;
-
-            PlayerStateManager.Instance.SetState(
-                PlayerStateManager.PlayerState.Normal);
-
-            playerInside = false;
+            yield return StartCoroutine(ExitBox());
         }
-
-      
 
         transitioning = false;
     }
 
+    private IEnumerator EnterBox()
+    {
+        yield return transform.DOMoveY(
+            originalPosition.y + liftHeight,
+            liftDuration
+        ).SetEase(Ease.OutQuad).WaitForCompletion();
 
+        playerScript.CrouchCameraHeightMultiplier = 0.8f;
+        playerScript.SetForcedCrouch(true);
 
-    private void Teleport(Vector3 position, Quaternion rotation)
+        yield return new WaitForEndOfFrame();
+
+        MovePlayer(insidePosition);
+
+        PlayerStateManager.Instance.SetState(
+            PlayerStateManager.PlayerState.Hiding
+        );
+
+        playerInside = true;
+
+        yield return transform.DOMoveY(
+            originalPosition.y,
+            fallDuration
+        ).SetEase(Ease.OutBounce).WaitForCompletion();
+    }
+
+    private IEnumerator ExitBox()
+    {
+        yield return transform.DOMoveY(
+            originalPosition.y + liftHeight,
+            liftDuration
+        ).SetEase(Ease.OutQuad).WaitForCompletion();
+
+        playerScript.SetForcedCrouch(false);
+
+        playerScript.CrouchCameraHeightMultiplier =
+            originalCameraMultiplier;
+
+        MovePlayer(outsidePosition);
+
+        PlayerStateManager.Instance.SetState(
+            PlayerStateManager.PlayerState.Normal
+        );
+
+        playerInside = false;
+
+        yield return transform.DOMoveY(
+            originalPosition.y,
+            exitDuration
+        ).SetEase(Ease.InQuad).WaitForCompletion();
+    }
+
+    private void MovePlayer(Transform target)
     {
         controller.enabled = false;
-        Player.transform.position = position;
-       // Player.transform.rotation = rotation;
-        Player.transform.rotation = Quaternion.Euler(0f, rotation.eulerAngles.y, 0f);
+
+        Player.transform.SetPositionAndRotation(
+            target.position,
+            Quaternion.Euler(
+                0f,
+                target.eulerAngles.y,
+                0f
+            )
+        );
+
         controller.enabled = true;
+    }
+
+    private void OnDestroy()
+    {
+        transform.DOKill();
     }
 }
