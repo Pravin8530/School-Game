@@ -116,7 +116,8 @@ public class SpiningHandle : MonoBehaviour, IInteractables
     {
         isSpinning = true;
         float elapsed = 0f;
-        float shutterValue= rollingShutter.open;
+        float shutterStartingValue= rollingShutter.open;
+        float shutterTargetValue= 1f;
         float spinSpeed = rotationAmount / spinDuration;
        
 
@@ -125,8 +126,9 @@ public class SpiningHandle : MonoBehaviour, IInteractables
             elapsed += Time.deltaTime;
 
             transform.Rotate(rotationAxis * spinSpeed * Time.deltaTime, Space.Self);
-            float currentValue = Mathf.Clamp01(shutterValue * (elapsed / spinDuration));
 
+            float t = Mathf.Clamp01(elapsed / spinDuration);
+            rollingShutter.open =Mathf.Lerp(shutterStartingValue,shutterTargetValue,t);  
 
             yield return null;
         }

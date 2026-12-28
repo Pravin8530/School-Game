@@ -5,105 +5,85 @@ using UnityEngine;
 public class PeriodicTableCollapse : MonoBehaviour
 {
     public static PeriodicTableCollapse instance;
-
-    [Header("Only this group will fall")]
-    public Transform tableGroup; 
-
-    public float initialDelay = 0.4f;
-    public float perCubeDelay = 0.03f;
+    public Transform tableGroup;
+    public float initialDelay = .4f;
+    public float perCubeDelay = .03f;
     public bool randomizeOrder = true;
     public float scatterForce = 1.5f;
     public float torqueAmount = 3f;
-
-
     public ElementSlot[] allSlots;
+    public GameObject reward;
+    public ElementCube[] pickups;
 
-    private void Awake()
+    public void RetireSpare(ElementType element)
+    {
+        if (pickups == null) return;
+        foreach (var tile in pickups)
+            if (tile && !tile.onBoard && tile.element == element)
+                tile.gameObject.SetActive(false);
+    }
+    bool started;
+
+    void Awake()
     {
         instance = this;
+        if (reward) reward.SetActive(false);
     }
-    public void TriggerCollapse()
-    {
-        StartCoroutine(CollapseRoutine());
-    }
-
 
     public void CheckCompletion()
     {
+        if (started || allSlots == null || allSlots.Length == 0) return;
         foreach (var slot in allSlots)
-        {
-            if (!slot.isFilled) return; // not done yet
-        }
+            if (!slot || !slot.isFilled) return;
+        TriggerCollapse();
+    }
 
+    public void TriggerCollapse()
+    {
+        if (started) return;
+        started = true;
         StartCoroutine(CollapseRoutine());
     }
 
     IEnumerator CollapseRoutine()
     {
         yield return new WaitForSeconds(initialDelay);
-
-        List<Rigidbody> allCubes = new List<Rigidbody>(tableGroup.GetComponentsInChildren<Rigidbody>());
-
+        var pieces = new HashSet<Rigidbody>(tableGroup.GetComponentsInChildren<Rigidbody>());
         foreach (var slot in allSlots)
         {
-            Rigidbody[] slotCubes = slot.GetComponentsInChildren<Rigidbody>();
-            allCubes.AddRange(slotCubes);
+            pieces.UnionWith(slot.GetComponentsInChildren<Rigidbody>());
+            foreach (var renderer in slot.GetComponentsInChildren<Renderer>())
+                if (!renderer.GetComponentInParent<ElementCube>()) renderer.enabled = false;
         }
 
-
+        var tiles = new List<Rigidbody>(pieces);
         if (randomizeOrder)
-        {
-            for (int i = allCubes.Count - 1; i > 0; i--)
+            for (int i = tiles.Count - 1; i > 0; i--)
             {
                 int j = Random.Range(0, i + 1);
-                (allCubes[i], allCubes[j]) = (allCubes[j], allCubes[i]);
+                (tiles[i], tiles[j]) = (tiles[j], tiles[i]);
             }
-        }
 
-        foreach (Rigidbody rb in allCubes)
+        var delay = new WaitForSeconds(perCubeDelay);
+        foreach (var body in tiles)
         {
-            DropCube(rb);
-            yield return new WaitForSeconds(perCubeDelay);
+            // Release placed tiles from their scaled socket before applying physics.
+            body.transform.SetParent(tableGroup, true);
+            body.isKinematic = false;
+            body.useGravity = true;
+            Vector3 push = new Vector3(-Random.Range(.35f, 1f), .25f, Random.Range(-.6f, .6f));
+            body.AddForce(tableGroup.TransformDirection(push) * scatterForce, ForceMode.Impulse);
+            body.AddTorque(Random.insideUnitSphere * torqueAmount, ForceMode.Impulse);
+            yield return delay;
         }
-
-
-
+        if (reward) reward.SetActive(true);
         yield return new WaitForSeconds(3f);
-
-        // then clear them out of the player's way
-        foreach (Rigidbody rb in allCubes)
+        foreach (var body in tiles)
         {
-            if (rb == null) continue; 
-            Collider col = rb.GetComponent<Collider>();
-            if (col != null) col.enabled = false; 
-            rb.isKinematic = true; 
-        }
-    }
-
-
-
-
-
-    void DropCube(Rigidbody rb)
-    {
-        rb.isKinematic = false;
-        rb.useGravity = true;
-
-        Vector3 randomPush = new Vector3(
-            Random.Range(-scatterForce, scatterForce),
-            Random.Range(0.2f, scatterForce * 0.6f),
-            Random.Range(-scatterForce, scatterForce)
-        );
-        rb.AddForce(randomPush, ForceMode.Impulse);
-        rb.AddTorque(Random.insideUnitSphere * torqueAmount, ForceMode.Impulse);
-    }
-
-
-    private void Update()
-    {
-        if (Input.GetKeyDown(KeyCode.F))
-        {
-            TriggerCollapse();
+            if (!body) continue;
+            body.GetComponent<Collider>().enabled = false;
+            body.isKinematic = true;
         }
     }
 }
+

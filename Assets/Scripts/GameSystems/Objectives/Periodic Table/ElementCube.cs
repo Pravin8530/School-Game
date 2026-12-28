@@ -1,66 +1,32 @@
-using Unity.VisualScripting;
-using UnityEditor;
 using UnityEngine;
-using UnityEngine.Rendering.Universal;
-using UnityEngine.UIElements;
 
 public class ElementCube : MonoBehaviour, IPickable
 {
-
     public ElementType element;
+    [SerializeField] Vector3 holdPosition;
+    [SerializeField] Vector3 scale;
+    [SerializeField] Vector3 rotation;
+    public bool onBoard;
 
-    [SerializeField]
-    private Vector3 holdPosition;
-    [SerializeField]
-    private Vector3 scale;
-
-    [SerializeField]
-    private Vector3 rotation;
- 
-    public bool onBoard= false;
-    private Transform originalParent;
-    private Rigidbody rb;
-    private Collider col;
-
-    [SerializeField]
-    private Vector3 originalScale;
-
-
-    private void Start()
-    {
-        rb = GetComponent<Rigidbody>();
-        col = GetComponent<Collider>();
-    }
-
-   
     public void Interact(Transform hand)
-    { 
-        if(onBoard) return; // Prevent interaction if the cube is already on the board
-        PlayerStateManager.Instance.SetState(PlayerStateManager.PlayerState.HasImportantItem);
-        //  if(PlayerStateManager.Instance.currentState == PlayerStateManager.PlayerState.HasImportantItem)
-        //     return;
+    {
+        var player = PlayerInteract.instance;
+        var camera = Camera.main;
+        if (onBoard || !hand || !camera || !player || player.heldElement != null) return;
 
-        InventoryNew inventory = hand.GetComponentInParent<InventoryNew>();
-
-        if (inventory != null)
-        {
-            inventory.HideEveryObject();
-        }
-
-
-        PlayerInteract.instance.heldElement = this;
-        originalScale = transform.localScale;
-        col.enabled = false;
-        rb.useGravity = false;
-        transform.SetParent(Camera.main.transform);
+        var inventory = hand.GetComponentInParent<InventoryNew>();
+        if (inventory) inventory.HideEveryObject();
+        var body = GetComponent<Rigidbody>();
+        body.isKinematic = true;
+        body.useGravity = false;
+        GetComponent<Collider>().enabled = false;
+        transform.SetParent(camera.transform, false);
         transform.localPosition = holdPosition;
-        transform.localScale =  scale;
+        transform.localScale = scale;
         transform.localRotation = Quaternion.Euler(rotation);
-
+        player.heldElement = this;
+        PlayerStateManager.Instance.SetState(PlayerStateManager.PlayerState.HasImportantItem);
     }
- 
-  
-   
 }
 
-public enum ElementType { H, He, Li, Be, B, C, N, O ,Rn }
+public enum ElementType { H, He, Li, Be, B, C, N, O, Rn }

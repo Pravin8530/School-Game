@@ -15,6 +15,7 @@ public class LockerPassward : MonoBehaviour
     public LockerDial lockerDial;
   
      public GameObject DoorPivot;
+    public LockerMechanism mechanism;
         bool isSolved = false;
     public void Awake()
     { 
@@ -27,11 +28,20 @@ public class LockerPassward : MonoBehaviour
         }
         lever.currentDigit = 0;
        GenrateRandomPassward();
+       if (mechanism) mechanism.Initialise(correctPassward);
 
     }
  
     void Update()
     { 
+        if (mechanism)
+        {
+            if (isSolved) return;
+            mechanism.Sync(lockerDial, lever.currentDigit, enteredNumbers);
+            CheckPassward();
+            if (isSolved) mechanism.Unlock();
+            return;
+        }
           if(!isSolved){
                 CheckPassward();
 
@@ -113,3 +123,4 @@ public class LockerPassward : MonoBehaviour
     }
 
 }
+
