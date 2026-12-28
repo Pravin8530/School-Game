@@ -61,7 +61,7 @@ public class ChaseState : ITeacherState
 
         float distanceToPlayer = Vector3.Distance(teacher.transform.position, teacher.player.transform.position);
         if (distanceToPlayer <= 2.5f)
-        {    AddressablesAudioManager.Instance.PlaySfx("KidScreem");
+        {    AddressablesAudioManager.Instance.PlaySfx("KidScream");
              teacher.ChangeState(new CatchState(teacher));
             return;
         }

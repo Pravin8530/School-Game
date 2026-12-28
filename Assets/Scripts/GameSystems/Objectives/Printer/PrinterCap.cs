@@ -184,7 +184,7 @@ public class PrinterCap : MonoBehaviour, IInteractables
     private void NoInk()
     {
         canPrint = false;
-        GameEventBus.Publish(gameEventType.OutOfInk, "Printer is out of ink!");
+        GameEventBus.Publish(gameEventType.OutOfInk, "Out of ink");
     }
 
      private void LightsOut()

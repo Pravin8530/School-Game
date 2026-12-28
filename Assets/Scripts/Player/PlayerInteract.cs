@@ -114,11 +114,10 @@ public class PlayerInteract : MonoBehaviour
 
         if (interactable != null && interactable.Priority >= highestPriority)
         {
-            // if (interactable.Priority > highestPriority)
-            // {
+           
             highestPriority = interactable.Priority;
             currentInteractable = interactable;
-            //}
+           
         }
 
     }

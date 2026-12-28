@@ -5,15 +5,7 @@ public class SpiningHandle : MonoBehaviour, IInteractables
 {
     public int Priority => 1;
 
-    public enum GateDirection
-    {
-        forward,
-        backward,
-        up,
-        down,
-        left,
-        right
-    }
+   
     [Header("Target Object Rotation")]
     public float targetObjectRotation = 90f;
     public bool shouldRotateTargetObject = false;
@@ -21,7 +13,8 @@ public class SpiningHandle : MonoBehaviour, IInteractables
     [Header("References")]
     public Transform handlePoint;
     public Transform spinningPart;
-    public Transform gate;
+    public RollingShutter rollingShutter;
+    public float shutterValue = 0;
     public Transform targetObject;
 
     [Header("Wheel")]
@@ -31,18 +24,16 @@ public class SpiningHandle : MonoBehaviour, IInteractables
 
     public bool requireDoubleInteraction = false;
 
-    [Header("Gate")]
-    public float gateOpenHeight = 3f;
-    public float gateOpenDuration = 3f;
+   
 
     private bool handleInstalled;
     private bool isSpinning;
     private bool gateOpened;
-    public GateDirection gateDirection = GateDirection.forward;
-    public Vector3[] openDirection = { Vector3.forward, Vector3.back, Vector3.up, Vector3.down, Vector3.left, Vector3.right };
+   
     public string interactingObjectName = "Spining Handle";
-  
-  
+   
+     
+
     public void Interact(InventoryNew inventory)
     {
         if (inventory == null)
@@ -85,8 +76,8 @@ public class SpiningHandle : MonoBehaviour, IInteractables
             handle.transform.SetParent(handlePoint);
             handle.transform.localPosition = Vector3.zero;
             handle.transform.localRotation = Quaternion.identity;
-
             handleInstalled = true;
+
             if (requireDoubleInteraction == false)
             {  if (shouldRotateTargetObject == true)
                 {
@@ -106,14 +97,11 @@ public class SpiningHandle : MonoBehaviour, IInteractables
 
         if (spinningPart == null)
         {
-            Debug.LogError("Assign the actual rotating wheel mesh to Spinning Part.");
+            Debug.LogError("spining part missing");
             return;
         }
 
-        if (gate == null)
-        {
-            return;
-        }
+      
         if (shouldRotateTargetObject==true && spinningPart != null)
         {
             StartCoroutine(RotateTargetSpinMechanism());
@@ -128,18 +116,16 @@ public class SpiningHandle : MonoBehaviour, IInteractables
     {
         isSpinning = true;
         float elapsed = 0f;
-
+        float shutterValue= rollingShutter.open;
         float spinSpeed = rotationAmount / spinDuration;
-        Vector3 startPosition = gate.localPosition;
-        Vector3 endPosition = startPosition + openDirection[(int)gateDirection] * gateOpenHeight;
+       
+
         while (elapsed < spinDuration)
         {
             elapsed += Time.deltaTime;
 
             transform.Rotate(rotationAxis * spinSpeed * Time.deltaTime, Space.Self);
-            //gate
-            float t = Mathf.Clamp01(elapsed / spinDuration);
-            gate.localPosition = Vector3.Lerp(startPosition, endPosition, t);
+            float currentValue = Mathf.Clamp01(shutterValue * (elapsed / spinDuration));
 
 
             yield return null;
@@ -179,7 +165,6 @@ public class SpiningHandle : MonoBehaviour, IInteractables
         if (targetObject != null)
             targetObject.localRotation = endRotation;
 
-        //mechanismCompleted = true;
         isSpinning = false;
 
     }
