@@ -34,84 +34,41 @@ public class SpiningHandle : MonoBehaviour, IInteractables
    
      
 
+    [Min(0.1f)] public float insertionSeconds = 1.25f;
+    private bool installing;
+
     public void Interact(InventoryNew inventory)
     {
-        if (inventory == null)
-            return;
-
-
-        if (!handleInstalled)
+        if (inventory == null || installing || isSpinning || gateOpened) return;
+        if (handleInstalled)
         {
-            ItemData itemData = inventory.HeldItem;
-
-            if (itemData == null || itemData.itemName != interactingObjectName)
-            {
-                return;
-            }
-
-            if (handlePoint == null)
-            {
-                return;
-            }
-
-            GameObject handle = inventory.HeldObject;
-
-            if (handle == null)
-                return;
-
-            inventory.RemoveHeldItem(handle);
-
-            Rigidbody rb = handle.GetComponent<Rigidbody>();
-            if (rb != null)
-            {
-                Destroy(rb);
-            }
-
-            Collider collider = handle.GetComponent<Collider>();
-            if (collider != null)
-            {
-                collider.enabled = false;
-            }
-
-            handle.transform.SetParent(handlePoint);
-            handle.transform.localPosition = Vector3.zero;
-            handle.transform.localRotation = Quaternion.identity;
-            handleInstalled = true;
-
-            if (requireDoubleInteraction == false)
-            {  if (shouldRotateTargetObject == true)
-                {
-                    StartCoroutine(RotateTargetSpinMechanism());
-                }
-                else
-                {
-                    StartCoroutine(SpinMechanism());
-                }
-               
-            }
+            if (shouldRotateTargetObject || requireDoubleInteraction) Turn();
             return;
         }
 
-        if (isSpinning || gateOpened)
-            return;
+        if (inventory.HeldItem == null || inventory.HeldItem.itemName != interactingObjectName) return;
+        GameObject handle = inventory.HeldObject;
+        if (!handle || !handlePoint) return;
 
-        if (spinningPart == null)
-        {
-            Debug.LogError("spining part missing");
-            return;
-        }
-
-      
-        if (shouldRotateTargetObject==true && spinningPart != null)
-        {
-            StartCoroutine(RotateTargetSpinMechanism());
-        }
-        if (requireDoubleInteraction ==true && shouldRotateTargetObject == false)
-        {
-            StartCoroutine(SpinMechanism());
-        }
+        installing = true;
+        inventory.RemoveHeldItem(handle);
+        StartCoroutine(Install(handle));
     }
 
+    private IEnumerator Install(GameObject handle)
+    {
+        float duration = rollingShutter && !shouldRotateTargetObject ? insertionSeconds : 0f;
+        yield return SocketMotion.Insert(handle, handlePoint, duration);
+        handleInstalled = true;
+        installing = false;
+        if (!requireDoubleInteraction) Turn();
+    }
+
+    private void Turn()
+    {
+        if (shouldRotateTargetObject && targetObject) StartCoroutine(RotateTargetSpinMechanism());
+        else if (!shouldRotateTargetObject && rollingShutter) StartCoroutine(SpinMechanism());
+    }
     private IEnumerator SpinMechanism()
     {
         isSpinning = true;
@@ -173,3 +130,4 @@ public class SpiningHandle : MonoBehaviour, IInteractables
 
 
 }
+

@@ -21,7 +21,7 @@ public class Screw : MonoBehaviour, IInteractables
         GameObject handle = inventory.HeldObject;
         if (handle == null || handle.transform.parent != inventory.hand) return;
 
-        // 1. Cache the original hand transform before detaching
+       //Og Pos
         Transform originalParent = handle.transform.parent;
         Vector3 originalLocalPos = handle.transform.localPosition;
         Quaternion originalLocalRot = handle.transform.localRotation;
@@ -45,7 +45,6 @@ public class Screw : MonoBehaviour, IInteractables
         float moveSpeed = 3f;
         float alignSpeed = 360f;
 
-        // 1. Move to screw
         while (Vector3.Distance(handle.transform.localPosition, Vector3.zero) > 0.001f ||
                Quaternion.Angle(handle.transform.localRotation, Quaternion.identity) > 0.1f)
         {
@@ -57,7 +56,6 @@ public class Screw : MonoBehaviour, IInteractables
         handle.transform.localPosition = Vector3.zero;
         handle.transform.localRotation = Quaternion.identity;
 
-        // 2. Spin to unscrew
         float rotationSpeed = 360f;
         float targetRotation = 720f;
         float currentRotation = 0f;
@@ -70,7 +68,6 @@ public class Screw : MonoBehaviour, IInteractables
             yield return null;
         }
         
-        // 3. Re-parent to the player's hand and move back to original form
         handle.transform.SetParent(originalParent);
 
         while (Vector3.Distance(handle.transform.localPosition, originalLocalPos) > 0.001f ||
@@ -81,12 +78,11 @@ public class Screw : MonoBehaviour, IInteractables
             yield return null;
         }
 
-        // 4. Snap cleanly to exact original hand transform and re-enable collider
         handle.transform.localPosition = originalLocalPos;
         handle.transform.localRotation = originalLocalRot;
         if (col != null) col.enabled = true;
-                Destroy(gameObject); // Destroy the screw after unscrewing
-                Destroy(hingeJoint); // Destroy the hinge joint after unscrewing
+                Destroy(gameObject); 
+                Destroy(hingeJoint); 
 
     }
 }

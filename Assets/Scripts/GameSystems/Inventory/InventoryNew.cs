@@ -180,7 +180,9 @@ public class InventoryNew : MonoBehaviour
                 (targetPoint - item.transform.position).normalized;
             ItemData itemData = slots[selectedSlot];
 
-            rb.linearVelocity = throwDirection * itemData.throwSpeed ;
+            rb.linearVelocity = throwDirection * itemData.throwSpeed;
+            if (hit.collider && hit.collider.GetComponentInParent<SeeSaw>() is SeeSaw seesaw)
+                seesaw.AimThrow(rb, hit.point);
         }
 
 
@@ -222,8 +224,7 @@ public class InventoryNew : MonoBehaviour
 
         if (pickable != null)
         {
-            itemObj.transform.localPosition = pickable.HoldPositionOffset;
-            itemObj.transform.localRotation = Quaternion.Euler(pickable.HoldRotationOffset);
+            pickable.ApplyHandPose();
         }
         else
         {
@@ -245,3 +246,4 @@ public class InventoryNew : MonoBehaviour
     }
 
 }
+

@@ -17,6 +17,11 @@ public class SpiningHandle2 : MonoBehaviour, IInteractables
     [Header("Target Object Rotation")]
     public float targetObjectRotation = 90f;
 
+    [Header("Handle insertion")]
+    [Min(.1f)] public float insertDuration = 1.05f;
+    [Min(0f)] public float lift = .075f;
+    [Min(0f)] public float seatPause = .12f;
+    private bool installing;
     private bool handleInstalled;
     private bool isSpinning;
     private bool mechanismCompleted;
@@ -24,7 +29,7 @@ public class SpiningHandle2 : MonoBehaviour, IInteractables
 
     public void Interact(InventoryNew inventory)
     {
-        if (inventory == null)
+        if (inventory == null || installing || !targetObject)
             return;
 
 
@@ -46,15 +51,8 @@ public class SpiningHandle2 : MonoBehaviour, IInteractables
             Collider collider = handle.GetComponent<Collider>();
             if (collider != null) collider.enabled = false;
 
-            handle.transform.SetParent(handlePoint);
-            handle.transform.localPosition = Vector3.zero;
-            handle.transform.localRotation = Quaternion.identity;
-
-            handleInstalled = true;
-            if (requireDoubleinteraction == false)
-            {
-                StartCoroutine(SpinMechanism());
-            }
+            installing = true;
+            StartCoroutine(Insert(handle.transform));
             return;
         }
 
@@ -74,12 +72,44 @@ public class SpiningHandle2 : MonoBehaviour, IInteractables
 
     }
 
+    private IEnumerator Insert(Transform handle)
+    {
+        handle.SetParent(null, true);
+        Vector3 start = handle.position;
+        Quaternion initial = handle.rotation;
+        float height = Mathf.Min(lift, Vector3.Distance(start, handlePoint.position) * .15f);
+        float duration = Mathf.Max(.1f, insertDuration);
+        for (float elapsed = 0; elapsed < duration; elapsed += Time.deltaTime)
+        {
+            if (!handle || !handlePoint)
+            {
+                installing = false;
+                yield break;
+            }
+            float t = elapsed / duration;
+            float travel = Mathf.SmoothStep(0f, 1f, t);
+            float align = Mathf.SmoothStep(0f, 1f, t / .78f);
+            Vector3 arc = Vector3.up * (height * 4f * travel * (1f - travel));
+            handle.SetPositionAndRotation(Vector3.Lerp(start, handlePoint.position, travel) + arc,
+                Quaternion.Slerp(initial, handlePoint.rotation, align));
+            yield return null;
+        }
+
+        handle.SetParent(handlePoint, true);
+        handle.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+        handleInstalled = true;
+        yield return new WaitForSeconds(seatPause);
+        installing = false;
+        if (!requireDoubleinteraction && targetObject)
+            yield return SpinMechanism();
+    }
+
     private IEnumerator SpinMechanism()
     {
         isSpinning = true;
         float elapsed = 0f;
 
-        float spinSpeed = rotationAmount / spinDuration;
+        Quaternion wheelStart = transform.localRotation;
 
         Quaternion startRotation = targetObject.localRotation;
         Quaternion endRotation = startRotation * Quaternion.AngleAxis(targetObjectRotation, Vector3.forward);
@@ -93,9 +123,9 @@ public class SpiningHandle2 : MonoBehaviour, IInteractables
             }
 
             elapsed += Time.deltaTime;
-            float t = Mathf.Clamp01(elapsed / spinDuration);
+            float t = Mathf.SmoothStep(0f, 1f, elapsed / spinDuration);
 
-            transform.Rotate(rotationAxis * spinSpeed * Time.deltaTime, Space.Self);
+            transform.localRotation = wheelStart * Quaternion.AngleAxis(rotationAmount * t, rotationAxis);
 
             targetObject.localRotation = Quaternion.Slerp(startRotation, endRotation, t);
 
@@ -110,3 +140,5 @@ public class SpiningHandle2 : MonoBehaviour, IInteractables
 
     }
 }
+
+

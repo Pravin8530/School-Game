@@ -3,19 +3,20 @@ public class PlayerInteract : MonoBehaviour
 {
     public static PlayerInteract instance;
 
-    [Header("Reycast Distance")]
+    [Header("Raycast Distance")]
     public float interactDistance = 4f;
 
     [Header("Pickable")]
-    public IPickable targetPickable;  // item you,re currently looking at
+    public IPickable targetPickable;  // item you're currently looking at
 
     [Header("Interactable")]
     private IInteractables currentInteractable = null;
     private InventoryNew inventoryNew;
     public ElementCube heldElement;
-    private Book heldBook;
-    public float minHoldDistance = 1f;
-    public float maxHoldDistance = 3f;
+    private BookShelf aimedShelf;
+    private Vector3 shelfPoint;
+    private Book aimedBook;
+    private BookShelf slidingShelf;
 
     [SerializeField] private LayerMask ignoreLayer;
 
@@ -34,6 +35,19 @@ public class PlayerInteract : MonoBehaviour
 
     void Update()
     {
+        // Inside the box, E exits even when looking through the slit.
+        if (CardBoard.Active)
+        {
+            if (Input.GetKeyDown(KeyCode.E)) CardBoard.Active.Interact(inventoryNew);
+            return;
+        }
+
+        if (MountedPortrait.Active)
+        {
+            if (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Escape))
+                MountedPortrait.Active.Close();
+            return;
+        }
         DetectTargets();
         HandleInput();
     }
@@ -54,57 +68,47 @@ public class PlayerInteract : MonoBehaviour
 
         int highestPriority = -1;
 
-        // foreach (RaycastHit hit in hits)
-        // {
 
-        //     DetectInteraction(hit, ref highestPriority);
-        //     DetectPickable(hit);
-
-        //     if (currentInteractable != null || targetPickable != null)
-        //     {
-        //         break;
-
-        //     }
-
-        //     if (!hit.collider.isTrigger)
-        //     {
-        //         break;
-        //     }
-        // }
+        aimedBook = null;
+        aimedShelf = null;
         foreach (RaycastHit hit in hits)
         {
+            Book book = hit.collider.GetComponentInParent<Book>();
+            if (book && book.IsOnShelf)
+            {
+                aimedShelf = book.bookShelf;
+                aimedBook = book;
+                shelfPoint = hit.point;
+                break;
+            }
+            else if (hit.collider.isTrigger && hit.collider.TryGetComponent<BookShelf>(out var shelf))
+            {
+                if (slidingShelf != shelf && (!inventoryNew || !inventoryNew.HeldObject ||
+                    !inventoryNew.HeldObject.TryGetComponent<Book>(out var held) || held.bookShelf != shelf))
+                    continue;
+
+                aimedShelf = shelf;
+                shelfPoint = hit.point;
+                break;
+            }
+
             DetectInteraction(hit, ref highestPriority);
-            // if (hit.collider.GetComponent<Book>() == null)
-            //     DetectPickable(hit);
-            Book hitBook = hit.collider.GetComponentInParent<Book>();
-            if (hitBook == null || !hitBook.IsOnShelf)
-                DetectPickable(hit);
-
-            if (currentInteractable != null || targetPickable != null) break;
-            if (!hit.collider.isTrigger) break;
+            DetectPickable(hit);
+            if (currentInteractable != null || targetPickable != null || !hit.collider.isTrigger) break;
         }
 
-
-
-        if (heldBook != null)
-        {
-            if (heldBook.isHolding)
-            {
-                // Vector3 target = ray.origin +
-                //                 (ray.direction * heldBook.distanceFromCamera);
-
-                // heldBook.MoveWithRay(target);
-                float dist = Mathf.Clamp(heldBook.distanceFromCamera, minHoldDistance, Mathf.Min(maxHoldDistance, interactDistance));
-                Vector3 target = ray.origin + (ray.direction * dist);
-                heldBook.MoveWithRay(target);
-            }
-            else
-            {
-                heldBook = null;
-            }
-        }
-
+        if (!slidingShelf) return;
+        if (aimedShelf == slidingShelf) slidingShelf.Preview(shelfPoint);
+        else CancelSlide();
     }
+
+    private void CancelSlide()
+    {
+        if (slidingShelf) slidingShelf.FinishSlide(true);
+        slidingShelf = null;
+    }
+
+    private void OnDisable() => CancelSlide();
 
     public void DetectInteraction(RaycastHit hit, ref int highestPriority)
     {
@@ -138,137 +142,56 @@ public class PlayerInteract : MonoBehaviour
 
     public void HandleInput()
     {
-        if (PlayerStateManager.Instance != null && PlayerStateManager.Instance.currentState != PlayerStateManager.PlayerState.HasImportantItem)
+        if (!inventoryNew) return;
+        if (slidingShelf)
         {
-
-            if (Input.GetKeyDown(KeyCode.Alpha1))
+            if (Input.GetKeyDown(KeyCode.Q)) CancelSlide();
+            else if (Input.GetKeyDown(KeyCode.E)) UseTarget();
+            return;
+        }
+        var player = PlayerStateManager.Instance;
+        if (player && player.currentState != PlayerStateManager.PlayerState.HasImportantItem)
+        {
+            for (int i = 0; i < 6; i++)
             {
-                inventoryNew.SelectSlot(0);
+                if (!Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha1 + i))) continue;
+                inventoryNew.SelectSlot(i);
                 return;
-            }
-
-            if (Input.GetKeyDown(KeyCode.Alpha2))
-            {
-
-                inventoryNew.SelectSlot(1);
-                return;
-            }
-            if (Input.GetKeyDown(KeyCode.Alpha3))
-            {
-                inventoryNew.SelectSlot(2);
-            }
-
-            if (Input.GetKeyDown(KeyCode.Alpha4))
-            {
-                inventoryNew.SelectSlot(3);
-            }
-
-            if (Input.GetKeyDown(KeyCode.Alpha5))
-            {
-                inventoryNew.SelectSlot(4);
-            }
-
-            if (Input.GetKeyDown(KeyCode.Alpha6))
-            {
-                inventoryNew.SelectSlot(5);
             }
         }
 
-
-        // if (Input.GetKeyDown(KeyCode.Q))
-        // {
-        //     inventoryNew.Drop();
-        //     return;
-        // }
-
-
-
-
-        // if (!Input.GetKeyDown(KeyCode.E))
-        //     return;
-
-        // GameObject heldObject = inventoryNew.HeldObject;
-
-        // if (heldObject != null)
-        // {
-        //     Book book = heldObject.GetComponent<Book>();
-
-        //     if (book != null)
-        //     {
-        //         book.Interact(inventoryNew);
-        //         return;
-        //     }
-        // }
         if (Input.GetKeyDown(KeyCode.Q))
         {
-            if (heldBook != null && heldBook.isHolding)
-            {
-                heldBook.Interact(inventoryNew);
-                heldBook = null;
-                return;
-            }
             inventoryNew.Drop();
             return;
         }
-
-        if (!Input.GetKeyDown(KeyCode.E))
-            return;
-        GameObject heldObj = inventoryNew != null ? inventoryNew.HeldObject : null;
-        if (heldObj != null)
-        {
-            Book heldInvBook = heldObj.GetComponent<Book>();
-            if (heldInvBook != null && heldInvBook.bookShelf != null &&
-                heldInvBook.bookShelf.IsNearShelf(heldObj.transform.position))
-            {
-                heldInvBook.PlaceOnShelf(inventoryNew);
-                return;
-            }
-        }
-        // ADD THIS: while holding a book, E only talks to the book
-        if (heldBook != null && heldBook.isHolding)
-        {
-            TryInteract();
-            return;
-        }
-        // Normal world pickup
-        if (TryPickup())
-            return;
-
-        TryInteract();
-
+        if (Input.GetKeyDown(KeyCode.E)) UseTarget();
     }
 
-
-    bool TryPickup()
+    public void UseTarget()
     {
-        if (targetPickable == null || inventoryNew == null)
-            return false;
-        targetPickable.Interact(inventoryNew.hand);
-        return true;
-    }
-
-
-
-    private void TryInteract()
-    {
-        if (heldBook != null && heldBook.isHolding)
+        if (slidingShelf)
         {
-            if (heldBook.bookShelf != null && heldBook.bookShelf.IsNearShelf(heldBook.transform.position))
-            {
-                heldBook.Interact(inventoryNew);
-                if (!heldBook.isHolding)
-                    heldBook = null;
-            }
+            slidingShelf.FinishSlide(false);
+            slidingShelf = null;
             return;
         }
 
-        if (currentInteractable == null)
+        var held = inventoryNew.HeldObject;
+        if (aimedShelf && held && held.TryGetComponent<Book>(out var book))
+        {
+            aimedShelf.ReturnBook(book, inventoryNew, shelfPoint);
             return;
+        }
 
-        if (currentInteractable is Book book)
-            heldBook = book;
+        if (aimedBook && aimedShelf.BeginSlide(aimedBook))
+        {
+            slidingShelf = aimedShelf;
+            return;
+        }
 
-        currentInteractable.Interact(inventoryNew);
+        if (targetPickable != null) targetPickable.Interact(inventoryNew.hand);
+        else currentInteractable?.Interact(inventoryNew);
     }
-
 }
+

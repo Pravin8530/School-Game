@@ -33,7 +33,7 @@ public class InspectableObject : MonoBehaviour, IInteractables
         {
             return;
         }
-        ;
+        
 
         if (_inspecting)
         {
@@ -56,12 +56,10 @@ public class InspectableObject : MonoBehaviour, IInteractables
         }
     }
 
-    //  Unity
     private void Awake()
     {
         _rb = GetComponent<Rigidbody>();
         if (inspectCamera == null)
-
             inspectCamera = Camera.main;
     }
 
@@ -70,9 +68,8 @@ public class InspectableObject : MonoBehaviour, IInteractables
 
         if (_inspecting)
         {
-            Vector3 targetPos = inspectCamera.transform.position + inspectCamera.transform.forward * inspectDistance;
-
-            transform.position = Vector3.Lerp(transform.position, targetPos, Time.deltaTime * inspectSpeed);
+             Vector3 targetPos = inspectCamera.transform.position + inspectCamera.transform.forward * inspectDistance;
+             transform.position = Vector3.Lerp(transform.position, targetPos, Time.deltaTime * inspectSpeed);
 
             HandleInspectRotation();
         }

@@ -3,237 +3,132 @@ using UnityEngine;
 
 public class BookShelf : MonoBehaviour
 {
-    [Header("Books")]
     [SerializeField] private List<Book> allBooks = new List<Book>();
     [SerializeField] private List<Book> initialBooksOnShelf = new List<Book>();
-
-    [Header("Shelf Slots")]
     [SerializeField] private Transform[] bookSlots;
-    [SerializeField] private float dropDistance = 1.5f;
-    [SerializeField] private float shelfClampRadius = 0.75f;
-
-    [Header("Puzzle")]
     [SerializeField] private PasswordText passwordText;
-
-    [Header("Drawer")]
     [SerializeField] private Transform drawer;
     [SerializeField] private Transform drawerOpenPosition;
     [SerializeField] private float drawerMoveSpeed = 10f;
 
-    private readonly List<Book> currentBooks = new List<Book>();
+    private readonly List<Book> row = new List<Book>();
     private readonly List<Book> solution = new List<Book>();
-
-    private int lastHoverIndex = -1;
-    private bool isSolved;
+    private bool solved;
 
     private void Start()
     {
-        currentBooks.Clear();
-        currentBooks.AddRange(initialBooksOnShelf);
+        if (bookSlots == null || bookSlots.Length == 0) return;
 
-        foreach (Book book in currentBooks)
+        // A thin target across the spines also catches clicks in empty slots.
+        var target = gameObject.AddComponent<BoxCollider>();
+        target.isTrigger = true;
+        Vector3 first = bookSlots[0].localPosition;
+        Vector3 last = bookSlots[bookSlots.Length - 1].localPosition;
+        target.center = (first + last) / 2 + Vector3.forward * .35f;
+        target.size = new Vector3(last.x - first.x + .2f, .52f, .02f);
+
+        foreach (Book book in allBooks)
         {
-            if (book == null)
-                continue;
-
+            if (!book || solution.Contains(book)) continue;
             book.bookShelf = this;
-            book.transform.SetParent(transform, true);
-
-            Pickable pickable = book.GetComponent<Pickable>();
-            if (pickable != null)
-                pickable.enabled = false;
+            solution.Add(book);
         }
 
-        solution.Clear();
-        solution.AddRange(allBooks);
-        ShuffleBooks(solution);
+        foreach (Book book in initialBooksOnShelf)
+        {
+            if (!book || row.Contains(book) || row.Count >= bookSlots.Length) continue;
+            book.Shelve(bookSlots[row.Count], false);
+            row.Add(book);
+        }
 
-        if (passwordText != null)
-            passwordText.UpdatePasswordText(solution);
+        for (int i = 0; i < solution.Count; i++)
+        {
+            int other = Random.Range(i, solution.Count);
+            (solution[i], solution[other]) = (solution[other], solution[i]);
+        }
+        if (passwordText) passwordText.UpdatePasswordText(solution);
+    }
 
-        UpdateBookPositions(currentBooks);
+    private Book selected;
+    private int originalIndex;
+
+    public bool BeginSlide(Book book)
+    {
+        if (selected || book.Moving || !row.Contains(book)) return false;
+        selected = book;
+        originalIndex = row.IndexOf(book);
+        book.Shelve(bookSlots[originalIndex], true, true);
+        return true;
+    }
+
+    public void Preview(Vector3 aim)
+    {
+        int from = row.IndexOf(selected);
+        int to = NearestSlot(aim, row.Count - 1);
+        if (from < 0 || from == to) return;
+
+        row.RemoveAt(from);
+        row.Insert(to, selected);
+        for (int i = Mathf.Min(from, to); i <= Mathf.Max(from, to); i++)
+            row[i].Shelve(bookSlots[i], true, row[i] == selected);
+    }
+
+    public void FinishSlide(bool cancel)
+    {
+        if (!selected) return;
+        if (cancel) Preview(bookSlots[originalIndex].position);
+        selected.Shelve(bookSlots[row.IndexOf(selected)], true);
+        selected = null;
+        if (!cancel) CheckSolution();
+    }
+
+    private int NearestSlot(Vector3 aim, int last)
+    {
+        int nearest = 0;
+        for (int i = 1; i <= last; i++)
+        {
+            if (Vector3.Distance(aim, bookSlots[i].position) < Vector3.Distance(aim, bookSlots[nearest].position))
+                nearest = i;
+        }
+        return nearest;
+    }
+
+    public void ReturnBook(Book book, InventoryNew inventory, Vector3 aim)
+    {
+        if (selected || !book || book.bookShelf != this || book.IsOnShelf || book.Moving) return;
+        if (inventory.HeldObject != book.gameObject || row.Count >= bookSlots.Length) return;
+
+        // Aim at a spine to insert there, or at the empty space to append.
+        int index = NearestSlot(aim, row.Count);
+
+        inventory.RemoveHeldItem(book.gameObject);
+        row.Insert(index, book);
+        ArrangeFrom(index);
+        if (PlayerStateManager.Instance)
+            PlayerStateManager.Instance.SetState(PlayerStateManager.PlayerState.Normal);
+
+        CheckSolution();
+    }
+
+    private void CheckSolution()
+    {
+        if (row.Count != solution.Count) return;
+        for (int i = 0; i < row.Count; i++)
+            if (row[i] != solution[i]) return;
+        solved = true;
+    }
+
+    private void ArrangeFrom(int index)
+    {
+        for (int i = index; i < row.Count; i++)
+            row[i].Shelve(bookSlots[i], true);
     }
 
     private void Update()
     {
-        if (!isSolved || drawer == null || drawerOpenPosition == null)
-            return;
-
-        drawer.localPosition = Vector3.Lerp(
-            drawer.localPosition,
-            drawerOpenPosition.localPosition,
-            Time.deltaTime * drawerMoveSpeed
-        );
-
-        if (Vector3.Distance(drawer.localPosition, drawerOpenPosition.localPosition) < 0.01f)
-            drawer.localPosition = drawerOpenPosition.localPosition;
-    }
-
-    private void ShuffleBooks(List<Book> books)
-    {
-        for (int i = 0; i < books.Count; i++)
-        {
-            int randomIndex = Random.Range(i, books.Count);
-            (books[i], books[randomIndex]) = (books[randomIndex], books[i]);
-        }
-    }
-
-    public bool IsNearShelf(Vector3 position)
-    {
-        if (bookSlots == null)
-            return false;
-
-        foreach (Transform slot in bookSlots)
-        {
-            if (slot != null && Vector3.Distance(position, slot.position) <= dropDistance)
-                return true;
-        }
-
-        return false;
-    }
-
-    public Vector3 ClampPositionToShelf(Vector3 position)
-    {
-        if (bookSlots == null || bookSlots.Length == 0)
-            return position;
-
-        Transform closestSlot = bookSlots[GetClosestSlotIndex(position)];
-        if (closestSlot == null)
-            return position;
-
-        Vector3 offset = position - closestSlot.position;
-        if (offset.magnitude <= shelfClampRadius)
-            return position;
-
-        return closestSlot.position + offset.normalized * shelfClampRadius;
-    }
-
-    public void OnBookPickedUp(Book book)
-    {
-        if (book == null)
-            return;
-
-        currentBooks.Remove(book);
-        lastHoverIndex = -1;
-        UpdateBookPositions(currentBooks);
-    }
-
-    public void OnBookHover(Vector3 position)
-    {
-        if (bookSlots == null || bookSlots.Length == 0 || !IsNearShelf(position))
-        {if (lastHoverIndex != -1)
-            ResetHover();
-            return;
-        }
-
-        int index = GetClampedSlotIndex(position, currentBooks.Count);
-        if (index < 0 || index == lastHoverIndex)
-            return;
-
-        lastHoverIndex = index;
-
-        List<Book> preview = new List<Book>(currentBooks);
-        preview.Insert(index, null);
-
-        UpdateBookPositions(preview);
-    }
-
-    public bool TryPlaceBook(Book book, Vector3 position)
-    {
-        lastHoverIndex = -1;
-
-        if (book == null || bookSlots == null || bookSlots.Length == 0 || !IsNearShelf(position))
-        {
-            UpdateBookPositions(currentBooks);
-            return false;
-        }
-
-        int index = GetClampedSlotIndex(position, currentBooks.Count);
-        if (index < 0)
-            return false;
-
-        currentBooks.Remove(book);
-        index = Mathf.Clamp(index, 0, Mathf.Max(0, Mathf.Min(bookSlots.Length - 1, currentBooks.Count)));
-        currentBooks.Insert(index, book);
-
-        book.bookShelf = this;
-        book.transform.SetParent(transform, true);
- 
-        Pickable p = book.GetComponent<Pickable>();
-        if (p != null) p.enabled = false;
-        UpdateBookPositions(currentBooks);
-        if (index < bookSlots.Length && bookSlots[index] != null)
-            book.SetTargetSlot(bookSlots[index]);
-        CheckPassword();
-        return true;
-    }
-
-    private int GetClampedSlotIndex(Vector3 position, int activeCount)
-    {
-        if (bookSlots == null || bookSlots.Length == 0)
-            return -1;
-
-        int closest = GetClosestSlotIndex(position);
-        int maxAllowed = Mathf.Max(0, Mathf.Min(bookSlots.Length - 1, activeCount));
-        return Mathf.Clamp(closest, 0, maxAllowed);
-    }
-
-    private void CheckPassword()
-    {
-        if (isSolved || currentBooks.Count != allBooks.Count || currentBooks.Count != solution.Count)
-            return;
-
-        for (int i = 0; i < solution.Count; i++)
-        {
-            if (currentBooks[i] != solution[i])
-                return;
-        }
-
-        isSolved = true;
-        Debug.Log("Book puzzle solved.");
-    }
-
-    private int GetClosestSlotIndex(Vector3 position)
-    {
-        int closestIndex = 0;
-        float closestDistance = float.MaxValue;
-
-        if (bookSlots == null)
-            return closestIndex;
-
-        for (int i = 0; i < bookSlots.Length; i++)
-        {
-            if (bookSlots[i] == null)
-                continue;
-
-            float distance = Vector3.Distance(position, bookSlots[i].position);
-            if (distance < closestDistance)
-            {
-                closestDistance = distance;
-                closestIndex = i;
-            }
-        }
-
-        return closestIndex;
-    }
-
-    private void ResetHover()
-    {
-        lastHoverIndex = -1;
-        UpdateBookPositions(currentBooks);
-    }
-
-    private void UpdateBookPositions(List<Book> books)
-    { 
-        if (bookSlots == null)
-            return;
-
-        for (int i = 0; i < books.Count && i < bookSlots.Length; i++)
-        {
-            if (books[i] != null && bookSlots[i] != null){
-              //  books[i].transform.SetPositionAndRotation(bookSlots[i].position, bookSlots[i].rotation);
-                books[i].SetTargetSlot(bookSlots[i]);
-            }
-        }
+        if (!solved || !drawer || !drawerOpenPosition) return;
+        drawer.position = Vector3.Lerp(drawer.position, drawerOpenPosition.position, Time.deltaTime * drawerMoveSpeed);
+        if (Vector3.Distance(drawer.position, drawerOpenPosition.position) < 0.005f)
+            drawer.position = drawerOpenPosition.position;
     }
 }

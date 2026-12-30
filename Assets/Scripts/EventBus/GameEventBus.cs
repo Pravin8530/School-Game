@@ -11,6 +11,8 @@ using System.Collections.Generic;
      LightsOut,
      FuseInstalled,
      FinalAreaUnlocked,
+     OnGateOpend
+     
  }
 
 

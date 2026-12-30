@@ -1769,6 +1769,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0b564a453aab0f94eb0aeecda59697f3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TeacherController
+  agent: {fileID: 0}
   player: {fileID: 8616685847658609963}
   teacherAnimation: {fileID: 0}
   teacherDebug: {fileID: 0}
@@ -1799,6 +1800,10 @@ MonoBehaviour:
   nationalAnthamDuriation: 10
   EatingTimer: 5
   vadapawPos: {fileID: 0}
+  normalSpeed: 3
+  chaseSpeed: 4.5
+  searchSpeed: 2
+  requiredVelocity: 5
 --- !u!43 &134992678
 Mesh:
   m_ObjectHideFlags: 0
@@ -4167,6 +4172,12 @@ Transform:
   - {fileID: 1366254572}
   m_Father: {fileID: 1473860240}
   m_LocalEulerAnglesHint: {x: -90, y: 0, z: 0}
+--- !u!4 &226905965 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1249162358675888830, guid: f00d70028ba15cf49a792a760fc41ffe,
+    type: 3}
+  m_PrefabInstance: {fileID: 6354629523484536625}
+  m_PrefabAsset: {fileID: 0}
 --- !u!43 &229916064
 Mesh:
   m_ObjectHideFlags: 0
@@ -7538,6 +7549,21 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 694744410511317071, guid: 92103c53f60417147af9ec0171a8268c,
+        type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0.0000016050103
+      objectReference: {fileID: 0}
+    - target: {fileID: 694744410511317071, guid: 92103c53f60417147af9ec0171a8268c,
+        type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 1.375
+      objectReference: {fileID: 0}
+    - target: {fileID: 694744410511317071, guid: 92103c53f60417147af9ec0171a8268c,
+        type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0.0000091605
+      objectReference: {fileID: 0}
     - target: {fileID: 1162142417582371252, guid: 92103c53f60417147af9ec0171a8268c,
         type: 3}
       propertyPath: m_LocalPosition.x
@@ -7592,6 +7618,11 @@ PrefabInstance:
         type: 3}
       propertyPath: m_Name
       value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 6330570748055700068, guid: 92103c53f60417147af9ec0171a8268c,
+        type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6999957822648729149, guid: 92103c53f60417147af9ec0171a8268c,
         type: 3}
@@ -29565,7 +29596,7 @@ Transform:
   - {fileID: 187726420}
   - {fileID: 4080344617400705998}
   - {fileID: 1224321715}
-  - {fileID: 6354629523484536626}
+  - {fileID: 226905965}
   - {fileID: 6291638283083337184}
   - {fileID: 7073975525845726345}
   - {fileID: 2115195157824413054}
@@ -37761,22 +37792,13 @@ MonoBehaviour:
   targetRotationAxis: {x: 0, y: 0, z: 1}
   handlePoint: {fileID: 1483649509}
   spinningPart: {fileID: 886037694}
-  gate: {fileID: 262832248}
+  rollingShutter: {fileID: 0}
+  shutterValue: 0
   targetObject: {fileID: 0}
   spinDuration: 5
   rotationAmount: 360
   rotationAxis: {x: 0, y: 0, z: 1}
   requireDoubleInteraction: 0
-  gateOpenHeight: 3
-  gateOpenDuration: 3
-  gateDirection: 0
-  openDirection:
-  - {x: 0, y: 0, z: 1}
-  - {x: 0, y: 0, z: -1}
-  - {x: 0, y: 1, z: 0}
-  - {x: 0, y: -1, z: 0}
-  - {x: -1, y: 0, z: 0}
-  - {x: 1, y: 0, z: 0}
   interactingObjectName: Spining Handle
 --- !u!43 &1498699662
 Mesh:
@@ -64245,7 +64267,6 @@ MonoBehaviour:
   scale: {x: 0.03, y: 0.12, z: 0.12}
   rotation: {x: 2.2, y: -80.56, z: -8.8}
   onBoard: 0
-  originalScale: {x: 0, y: 0, z: 0}
 --- !u!1 &231458176516135140
 GameObject:
   m_ObjectHideFlags: 0
@@ -67026,6 +67047,8 @@ MonoBehaviour:
   - {fileID: 3981727647643451777}
   - {fileID: 653673679627656335}
   - {fileID: 7895074015042484941}
+  reward: {fileID: 0}
+  pickups: []
 --- !u!1 &1018166170747483875
 GameObject:
   m_ObjectHideFlags: 0
@@ -71712,7 +71735,6 @@ MonoBehaviour:
   scale: {x: 0.03, y: 0.12, z: 0.12}
   rotation: {x: 2.2, y: -80.56, z: -8.8}
   onBoard: 0
-  originalScale: {x: 0, y: 0, z: 0}
 --- !u!33 &2994480907276048412
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -75365,6 +75387,21 @@ PrefabInstance:
       propertyPath: m_CullingMask.m_Bits
       value: 4294967295
       objectReference: {fileID: 0}
+    - target: {fileID: 694744410511317071, guid: 92103c53f60417147af9ec0171a8268c,
+        type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.0000046919977
+      objectReference: {fileID: 0}
+    - target: {fileID: 694744410511317071, guid: 92103c53f60417147af9ec0171a8268c,
+        type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 1.3749993
+      objectReference: {fileID: 0}
+    - target: {fileID: 694744410511317071, guid: 92103c53f60417147af9ec0171a8268c,
+        type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -0.000011479486
+      objectReference: {fileID: 0}
     - target: {fileID: 1162142417582371252, guid: 92103c53f60417147af9ec0171a8268c,
         type: 3}
       propertyPath: m_LocalPosition.x
@@ -75463,7 +75500,7 @@ PrefabInstance:
     - target: {fileID: 6330570748055700068, guid: 92103c53f60417147af9ec0171a8268c,
         type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6686506302603252736, guid: 92103c53f60417147af9ec0171a8268c,
         type: 3}
@@ -75472,8 +75509,18 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6999957822648729149, guid: 92103c53f60417147af9ec0171a8268c,
         type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.18000793
+      objectReference: {fileID: 0}
+    - target: {fileID: 6999957822648729149, guid: 92103c53f60417147af9ec0171a8268c,
+        type: 3}
       propertyPath: m_LocalPosition.y
       value: 2.5949993
+      objectReference: {fileID: 0}
+    - target: {fileID: 6999957822648729149, guid: 92103c53f60417147af9ec0171a8268c,
+        type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -18.73999
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -77258,7 +77305,6 @@ MonoBehaviour:
   scale: {x: 0.03, y: 0.12, z: 0.12}
   rotation: {x: 2.2, y: -80.56, z: -8.8}
   onBoard: 0
-  originalScale: {x: 0, y: 0, z: 0}
 --- !u!23 &5289197688807591200
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -77802,7 +77848,6 @@ MonoBehaviour:
   scale: {x: 0, y: 0, z: 0}
   rotation: {x: 0, y: 0, z: 0}
   onBoard: 0
-  originalScale: {x: 0, y: 0, z: 0}
 --- !u!33 &5496446439588661039
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -80456,12 +80501,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: f00d70028ba15cf49a792a760fc41ffe, type: 3}
---- !u!4 &6354629523484536626 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 86768680199081047, guid: f00d70028ba15cf49a792a760fc41ffe,
-    type: 3}
-  m_PrefabInstance: {fileID: 6354629523484536625}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &6366474538155922984
 GameObject:
   m_ObjectHideFlags: 0
@@ -84584,7 +84623,6 @@ MonoBehaviour:
   scale: {x: 0, y: 0, z: 0}
   rotation: {x: 0, y: 0, z: 0}
   onBoard: 0
-  originalScale: {x: 0, y: 0, z: 0}
 --- !u!1 &7511658155568521345
 GameObject:
   m_ObjectHideFlags: 0
@@ -87945,7 +87983,6 @@ MonoBehaviour:
   scale: {x: 0, y: 0, z: 0}
   rotation: {x: 0, y: 0, z: 0}
   onBoard: 0
-  originalScale: {x: 0, y: 0, z: 0}
 --- !u!4 &8778411495523047737
 Transform:
   m_ObjectHideFlags: 0

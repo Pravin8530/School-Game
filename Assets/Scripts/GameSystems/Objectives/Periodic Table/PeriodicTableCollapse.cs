@@ -20,7 +20,12 @@ public class PeriodicTableCollapse : MonoBehaviour
         if (pickups == null) return;
         foreach (var tile in pickups)
             if (tile && !tile.onBoard && tile.element == element)
+            {
+                var inventory = tile.GetComponentInParent<InventoryNew>();
+                if (inventory) inventory.RemoveHeldItem(tile.gameObject);
                 tile.gameObject.SetActive(false);
+                if (inventory) tile.transform.SetParent(null, true);
+            }
     }
     bool started;
 
@@ -86,4 +91,5 @@ public class PeriodicTableCollapse : MonoBehaviour
         }
     }
 }
+
 

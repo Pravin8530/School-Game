@@ -31,6 +31,11 @@ public class MainGateLock : MonoBehaviour, IInteractables
     public float gateOpenPosition = 3f;
     public float gateOpenDuration = 3f;
 
+    [Header("Key insertion")]
+    [Min(.1f)] public float insertDuration = 1.05f;
+    [Min(0f)] public float lift = .075f;
+    [Min(0f)] public float seatPause = .12f;
+    private bool installing;
     private bool handleInstalled;
     private bool isSpinning;
     private bool gateOpened;
@@ -39,7 +44,7 @@ public class MainGateLock : MonoBehaviour, IInteractables
 
     public void Interact(InventoryNew inventory)
     {
-        if (inventory == null)
+        if (inventory == null || installing || !spinningPart || !gate)
             return;
 
 
@@ -76,15 +81,8 @@ public class MainGateLock : MonoBehaviour, IInteractables
                 collider.enabled = false;
             }
 
-            handle.transform.SetParent(KeyPoint);
-            handle.transform.localPosition = Vector3.zero;
-            handle.transform.localRotation = Quaternion.identity;
-
-            handleInstalled = true;
-            if (requireDoubleinteraction == false)
-            {
-                StartCoroutine(SpinMechanism());
-            }
+            installing = true;
+            StartCoroutine(InsertKey(handle.transform));
             return;
         }
 
@@ -107,22 +105,55 @@ public class MainGateLock : MonoBehaviour, IInteractables
       
     }
 
-    private IEnumerator SpinMechanism()
+    private IEnumerator InsertKey(Transform key)
     {
+        key.SetParent(null, true);
+        Vector3 start = key.position;
+        Quaternion initial = key.rotation;
+        float height = Mathf.Min(lift, Vector3.Distance(start, KeyPoint.position) * .15f);
+        float duration = Mathf.Max(.1f, insertDuration);
+        for (float elapsed = 0; elapsed < duration; elapsed += Time.deltaTime)
+        {
+            if (!key || !KeyPoint)
+            {
+                installing = false;
+                yield break;
+            }
+            float t = elapsed / duration;
+            float travel = Mathf.SmoothStep(0f, 1f, t);
+            float align = Mathf.SmoothStep(0f, 1f, t / .78f);
+            Vector3 arc = Vector3.up * (height * 4f * travel * (1f - travel));
+            key.SetPositionAndRotation(Vector3.Lerp(start, KeyPoint.position, travel) + arc,
+                Quaternion.Slerp(initial, KeyPoint.rotation, align));
+            yield return null;
+        }
+
+        key.SetParent(KeyPoint, true);
+        key.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+        handleInstalled = true;
+        yield return new WaitForSeconds(seatPause);
+        installing = false;
+        if (!requireDoubleinteraction && gate)
+            yield return SpinMechanism();
+    }
+
+    private IEnumerator SpinMechanism()
+    { 
+       GameEventBus.Publish(gameEventType.OnGateOpend, "main gate opend"); 
         isSpinning = true;
     
         float elapsed = 0f;
 
-        float spinSpeed = rotationAmount / spinDuration;
+        Quaternion startRotation = spinningPart.localRotation;
+        float duration = Mathf.Max(.01f, spinDuration);
         Vector3 startPosition = gate.localPosition;
         Vector3 endPosition = startPosition + openDirection[(int)gateDirection] * gateOpenPosition;
-        while (elapsed < spinDuration)
+        while (elapsed < duration)
         {
             elapsed += Time.deltaTime;
 
-             spinningPart.transform.Rotate(rotationAxis * spinSpeed * Time.deltaTime, Space.Self);
-            //gate
-              float t = Mathf.Clamp01(elapsed / spinDuration);
+            float t = Mathf.SmoothStep(0f, 1f, elapsed / duration);
+            spinningPart.localRotation = startRotation * Quaternion.Euler(rotationAxis * (rotationAmount * t));
             gate.localPosition = Vector3.Lerp(startPosition, endPosition, t);
 
             yield return null;
@@ -134,3 +165,5 @@ public class MainGateLock : MonoBehaviour, IInteractables
 
     
 }
+
+

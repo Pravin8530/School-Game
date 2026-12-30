@@ -1,68 +1,64 @@
-using NUnit.Framework;
 using UnityEngine;
 
 public class MovePrinter : MonoBehaviour
 {
-    [Header("Shake Settings")]
-    [SerializeField] private float shakeSpeed = 10f;     // High number = rapid motor rattle
-    [SerializeField] private float shakeAmount = 0.01f;  // Tiny number = tight vibration
-    [SerializeField] private float tiltAmount = 0.5f;    // Slight rocking angle in degrees
+    [Header("Print carriage")]
+    [SerializeField, Range(0f, 5f)] private float travelMillimetres = 2.2f;
+    [SerializeField, Range(1f, 5f)] private float passesPerSecond = 3f;
+    [SerializeField, Range(0f, 1f)] private float motorMillimetres = .32f;
 
-    private bool isPrinting;
-    private Vector3 startPos;
-    private Quaternion startRot;
+    private Vector3 restPosition;
+    private Vector3 sideways;
+    private float startedAt;
+    private float duration;
+    private bool printing;
 
-    void Start()
+    public void StartShaking(float seconds)
     {
-        startPos = transform.position;
-        startRot = transform.rotation;
+        if (printing || !isActiveAndEnabled || seconds <= 0f) return;
+
+        restPosition = transform.localPosition;
+        sideways = transform.parent ? transform.parent.InverseTransformVector(transform.right) : transform.right;
+        startedAt = Time.time;
+        duration = seconds;
+        printing = true;
     }
 
-    void Update()
+    private void Update()
     {
-        if (isPrinting)
+        if (!printing) return;
+
+        float elapsed = Time.time - startedAt;
+        if (elapsed >= duration)
         {
-            ShakePrinter();
+            StopShaking();
+            return;
         }
+
+        transform.localPosition = restPosition + sideways * OffsetMetres(elapsed);
     }
 
-
-    public void StartShaking()
+    private float OffsetMetres(float elapsed)
     {
-        startPos = transform.position;
-        startRot = transform.rotation;
-        isPrinting = true;
+        float rampUp = Mathf.SmoothStep(0f, 1f, elapsed / .16f);
+        float rampDown = Mathf.SmoothStep(0f, 1f, (duration - elapsed) / .24f);
 
+        // A carriage pass, then a brief pause while the rollers advance the sheet.
+        float pass = elapsed * passesPerSecond;
+        float progress = Mathf.Clamp01((pass % 1f) / .82f);
+        float direction = Mathf.FloorToInt(pass) % 2 == 0 ? 1f : -1f;
+        float pulse = Mathf.Sin(progress * Mathf.PI);
+        float carriage = direction * travelMillimetres * pulse * pulse;
+        float motor = motorMillimetres * Mathf.Sin(elapsed * 2f * Mathf.PI * 11f);
+        return (carriage + motor) * rampUp * rampDown * .001f;
     }
 
     public void StopShaking()
     {
-        isPrinting = false;
-        transform.position = startPos;
-        transform.rotation = startRot;
-
+        if (!printing) return;
+        printing = false;
+        transform.localPosition = restPosition;
     }
 
-
-
-
-
-
-
-
-
-    public void ShakePrinter()
-    {
-        // 1. Rapid side-to-side rattle (high speed, tiny distance)
-        float rattleX = Mathf.Sin(Time.time * shakeSpeed) * shakeAmount;
-
-        // 2. Slight up-and-down bounce at a slightly different rhythm so it feels erratic
-        float rattleY = Mathf.Cos(Time.time * (shakeSpeed * 0f)) * (shakeAmount * 0.5f);
-
-        transform.position = startPos + new Vector3(rattleX, rattleY, 0f);
-
-        // 3. Tiny rotational rock on the Z-axis so the top wobbles
-        float wobbleZ = Mathf.Sin(Time.time * (shakeSpeed * 0.5f)) * tiltAmount;
-        transform.rotation = startRot * Quaternion.Euler(0f, 0f, wobbleZ);
-    }
+    private void OnDisable() => StopShaking();
 }

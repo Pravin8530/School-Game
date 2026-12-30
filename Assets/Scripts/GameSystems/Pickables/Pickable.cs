@@ -3,161 +3,108 @@ using UnityEngine;
 
 public class Pickable : MonoBehaviour, IPickable
 {
-    [SerializeField] private Vector3 holdPositionOffset = Vector3.zero;
-    [SerializeField] private Vector3 holdRotationOffset = Vector3.zero;
+    [Header("Hand pose")]
+    [Tooltip("Point on the item that rests at the hand. Use Edit Hand Pivot in Scene view.")]
+    [SerializeField] internal Vector3 handPivot;
+    [SerializeField] internal Vector3 holdPositionOffset;
+    [SerializeField] internal Vector3 holdRotationOffset;
+
+    [Header("Pickup motion")]
+    [SerializeField, Min(.05f)] internal float pickupDuration = .46f;
+    [SerializeField, Min(0)] internal float arcHeight = .105f;
+    [Tooltip("Distance towards the camera before easing forward into place, in metres.")]
+    [SerializeField, Range(0, .5f)] internal float pullback = .055f;
+
+    [Tooltip("Subtle speed lines during the approach. Set to zero to disable.")]
+    [SerializeField, Range(0, 2)] internal float motionStrength = 1f;
+
+    [Header("Runtime")]
+    public Rigidbody rb;
+    public Collider col;
+    public bool isPickedup;
 
     public Vector3 HoldPositionOffset => holdPositionOffset;
     public Vector3 HoldRotationOffset => holdRotationOffset;
-    private Transform playerHand;
-    [SerializeField] private float pickUpSpeed = 20f;
-    public Rigidbody rb;
-    private Renderer rend;
-    public Collider col;
-
-
-    [SerializeField] public bool isPickedup = false;
     private Coroutine pickupRoutine;
 
-
-
-
-    void Awake()
+    protected void Awake()
     {
         rb = GetComponent<Rigidbody>();
-        rend = GetComponent<Renderer>();
         col = GetComponent<Collider>();
     }
 
-
-    // public void Interact(Transform hand)
-    // {
-
-    //     AddressablesAudioManager.Instance.PlaySfx("PickUp");
-    //     if (isPickedup) return;
-
-    //     Book heldBook = FindFirstObjectByType<Book>();
-    //     if (heldBook != null && heldBook.IsHolding)
-    //     {
-    //         heldBook.Interact(hand.GetComponentInParent<InventoryNew>());
-    //     }
-
-
-    //     if (PlayerStateManager.Instance.currentState == PlayerStateManager.PlayerState.HasImportantItem)
-    //         return;
-
-    //     PlayerStateManager.Instance.SetState(PlayerStateManager.PlayerState.HoldingItem);
-
-    //     playerHand = hand;
-    //     rend.enabled = true;
-    //     col.enabled = true;
-    //     isPickedup = true;
-    //     StartCoroutine(PickupRoutine());
-
-
-    // }
-
-
-    public void Interact(Transform hand)
+    public virtual void Interact(Transform hand)
     {
-        if (isPickedup) return;
-        //added new
-        Book book = GetComponent<Book>();
-        if (book != null && book.IsOnShelf) return;
+        if (isPickedup || !hand) return;
 
-        if (PlayerStateManager.Instance != null &&
-            PlayerStateManager.Instance.currentState == PlayerStateManager.PlayerState.HasImportantItem)
-            return;
+        var player = PlayerStateManager.Instance;
+        if (player && player.currentState == PlayerStateManager.PlayerState.HasImportantItem) return;
 
-        Book heldBook = FindFirstObjectByType<Book>();
-      
-        AddressablesAudioManager.Instance?.PlaySfx("PickUp");
-        PlayerStateManager.Instance?.SetState(PlayerStateManager.PlayerState.HoldingItem);
-
-        playerHand = hand;
-        if (rend != null) rend.enabled = true;
-        if (col != null) col.enabled = true;
+        if (TryGetComponent<Book>(out var book) && !book.Take(hand)) return;
         isPickedup = true;
-
-        if (pickupRoutine != null)
+        if (player) player.SetState(PlayerStateManager.PlayerState.HoldingItem);
+        if (AddressablesAudioManager.Instance) AddressablesAudioManager.Instance.PlaySfx("PickUp");
+        if (!book && !(this is ElementCube) && TryGetComponent<Renderer>(out var visual)) visual.enabled = true;
+        if (col) col.enabled = false;
+        if (rb)
         {
-            StopCoroutine(pickupRoutine);
+            rb.isKinematic = true;
+            rb.useGravity = false;
         }
-        pickupRoutine = StartCoroutine(PickupRoutine());
+
+        pickupRoutine = StartCoroutine(PickupRoutine(hand));
     }
 
-
-
-
-    private IEnumerator PickupRoutine()
+    public void ApplyHandPose()
     {
-        rb.linearVelocity = Vector3.zero;
-        rb.angularVelocity = Vector3.zero;
-        rb.isKinematic = true;
-        rb.useGravity = false;
-
-        transform.SetParent(playerHand, true);
-
-        float timer = 0f;
-        float duration = 0.2f;
-
-        Vector3 startPos = transform.localPosition;
-        Quaternion startRot = transform.localRotation;
-        Quaternion targetRot = Quaternion.Euler(holdRotationOffset);
-
-        while (timer < duration)
-        {
-            timer += Time.deltaTime;
-            float t = Mathf.Clamp01(timer / duration);
-
-            transform.localPosition = Vector3.Lerp(startPos, holdPositionOffset, t);
-            transform.localRotation = Quaternion.Slerp(startRot, targetRot, t);
-
-            yield return null;
-        }
-
-        transform.localPosition = holdPositionOffset;
-        transform.localRotation = targetRot;
-
-
-        WorldItem worldItem = GetComponent<WorldItem>();
-        InventoryNew inventoryNew = playerHand.GetComponentInParent<InventoryNew>();
-
-        if (inventoryNew != null && worldItem != null)
-        {
-            inventoryNew.AddItem(worldItem.itemData, gameObject);
-        }
-
-
-        KeyItem key = GetComponent<KeyItem>();
-
-        if (key != null)
-        {
-            KeyItem.RegisterKey(key.keyID);
-            Debug.Log("Key collected: " + key.keyID);
-        }
-        pickupRoutine = null;
+        SetGrip(holdPositionOffset, Quaternion.Euler(holdRotationOffset));
     }
 
+    internal void SetGrip(Vector3 grip, Quaternion rotation)
+    {
+        Vector3 pivot = Vector3.Scale(handPivot, transform.localScale);
+        transform.SetLocalPositionAndRotation(grip - rotation * pivot, rotation);
+    }
 
+    private IEnumerator PickupRoutine(Transform hand)
+    {
+        var inventory = hand.GetComponentInParent<InventoryNew>();
+        Camera view = inventory && inventory.cam ? inventory.cam : Camera.main;
+        yield return PickupFlight.Fly(this, hand, view);
+        pickupRoutine = null;
+
+        // Only register the key after the inventory accepts it.
+        if (inventory && TryGetComponent<WorldItem>(out var item))
+        {
+            bool stored = inventory.AddItem(item.itemData, gameObject);
+            if (!stored)
+            {
+                transform.SetParent(null, true);
+                ResetPickup();
+                yield break;
+            }
+        }
+
+        if (TryGetComponent<KeyItem>(out var key))
+            KeyItem.RegisterKey(key.keyID);
+    }
 
     public void ResetPickup()
     {
-        if (pickupRoutine != null)
-        {
-            StopCoroutine(pickupRoutine);
-            pickupRoutine = null;
-
-        }
-
-        playerHand = null;
+        if (pickupRoutine != null) StopCoroutine(pickupRoutine);
+        pickupRoutine = null;
         isPickedup = false;
+        if (col) col.enabled = true;
+        if (!rb) return;
 
-        if (rb != null)
-        {
-            rb.isKinematic = false;
-            rb.useGravity = true;
-            rb.linearVelocity = Vector3.zero;
-            rb.angularVelocity = Vector3.zero;
-        }
+        rb.isKinematic = false;
+        rb.useGravity = true;
+        rb.linearVelocity = Vector3.zero;
+        rb.angularVelocity = Vector3.zero;
     }
 }
+
+
+
+
+

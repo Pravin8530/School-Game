@@ -33,6 +33,7 @@ public class FanController : MonoBehaviour
     public float FanSpeed(int index)
     {
 
+        speedIndex = index;
         targetSpeed = speed[index];
         Debug.Log("target speed is : " + targetSpeed);
 
@@ -70,3 +71,6 @@ public class FanController : MonoBehaviour
 
 
 }
+
+
+

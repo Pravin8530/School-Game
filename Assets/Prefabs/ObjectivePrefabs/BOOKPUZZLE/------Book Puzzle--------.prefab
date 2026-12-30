@@ -78,6 +78,8 @@ GameObject:
   - component: {fileID: 2064785148120468407}
   - component: {fileID: 4658819053114992647}
   - component: {fileID: 7855122418512485020}
+  - component: {fileID: 7593046100450000060}
+  - component: {fileID: 7593046100450000061}
   m_Layer: 7
   m_Name: Book (6)
   m_TagString: book
@@ -1731,6 +1733,8 @@ GameObject:
   - component: {fileID: 8430410604957754924}
   - component: {fileID: 8421799524258826279}
   - component: {fileID: 8634222566421226365}
+  - component: {fileID: 7593046100450000040}
+  - component: {fileID: 7593046100450000041}
   m_Layer: 7
   m_Name: Book (4)
   m_TagString: book
@@ -2156,6 +2160,8 @@ GameObject:
   - component: {fileID: 603124432703373803}
   - component: {fileID: 1546983917003209996}
   - component: {fileID: 7153688461995945947}
+  - component: {fileID: 7593046100450000030}
+  - component: {fileID: 7593046100450000031}
   m_Layer: 7
   m_Name: Book (3)
   m_TagString: book
@@ -3137,6 +3143,8 @@ GameObject:
   - component: {fileID: 2174894021728814020}
   - component: {fileID: 8746436172304597865}
   - component: {fileID: 4910535561961835312}
+  - component: {fileID: 7593046100450000070}
+  - component: {fileID: 7593046100450000071}
   m_Layer: 7
   m_Name: Book (7)
   m_TagString: book
@@ -3624,6 +3632,8 @@ GameObject:
   - component: {fileID: 4772152726302885713}
   - component: {fileID: 736338355527870164}
   - component: {fileID: 5850052607985713697}
+  - component: {fileID: 7593046100450000050}
+  - component: {fileID: 7593046100450000051}
   m_Layer: 7
   m_Name: Book (5)
   m_TagString: book
@@ -5503,3 +5513,158 @@ Transform:
     type: 3}
   m_PrefabInstance: {fileID: 3134347402414482162}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &7593046100450000060
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1525199275590107550}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3f95292e072006544bd078a104b71a80, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Pickable
+  holdPositionOffset: {x: 0, y: 0, z: 0}
+  holdRotationOffset: {x: 0, y: 0, z: 0}
+  pickUpSpeed: 20
+  rb: {fileID: 0}
+  col: {fileID: 0}
+  isPickedup: 0
+--- !u!114 &7593046100450000061
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1525199275590107550}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b4166f27dfe39b14d9149b1378f9a63c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WorldItem
+  itemData: {fileID: 11400000, guid: 7d32a6e67e7359a4a9e6af1fbd01f262, type: 2}
+--- !u!114 &7593046100450000040
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3577023043427002148}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3f95292e072006544bd078a104b71a80, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Pickable
+  holdPositionOffset: {x: 0, y: 0, z: 0}
+  holdRotationOffset: {x: 0, y: 0, z: 0}
+  pickUpSpeed: 20
+  rb: {fileID: 0}
+  col: {fileID: 0}
+  isPickedup: 0
+--- !u!114 &7593046100450000041
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3577023043427002148}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b4166f27dfe39b14d9149b1378f9a63c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WorldItem
+  itemData: {fileID: 11400000, guid: 5390c124366fd784898f4d2129481649, type: 2}
+--- !u!114 &7593046100450000030
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3600263321823320782}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3f95292e072006544bd078a104b71a80, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Pickable
+  holdPositionOffset: {x: 0, y: 0, z: 0}
+  holdRotationOffset: {x: 0, y: 0, z: 0}
+  pickUpSpeed: 20
+  rb: {fileID: 0}
+  col: {fileID: 0}
+  isPickedup: 0
+--- !u!114 &7593046100450000031
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3600263321823320782}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b4166f27dfe39b14d9149b1378f9a63c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WorldItem
+  itemData: {fileID: 11400000, guid: e3d70960734d44049bda55fb6293032b, type: 2}
+--- !u!114 &7593046100450000070
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6152324964532622798}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3f95292e072006544bd078a104b71a80, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Pickable
+  holdPositionOffset: {x: 0, y: 0, z: 0}
+  holdRotationOffset: {x: 0, y: 0, z: 0}
+  pickUpSpeed: 20
+  rb: {fileID: 0}
+  col: {fileID: 0}
+  isPickedup: 0
+--- !u!114 &7593046100450000071
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6152324964532622798}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b4166f27dfe39b14d9149b1378f9a63c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WorldItem
+  itemData: {fileID: 11400000, guid: 998ed6f9c9309e84aa459a3b698368ed, type: 2}
+--- !u!114 &7593046100450000050
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7086282029689580267}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3f95292e072006544bd078a104b71a80, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Pickable
+  holdPositionOffset: {x: 0, y: 0, z: 0}
+  holdRotationOffset: {x: 0, y: 0, z: 0}
+  pickUpSpeed: 20
+  rb: {fileID: 0}
+  col: {fileID: 0}
+  isPickedup: 0
+--- !u!114 &7593046100450000051
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7086282029689580267}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b4166f27dfe39b14d9149b1378f9a63c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WorldItem
+  itemData: {fileID: 11400000, guid: 25fa12f606906564da330ced9a6b095c, type: 2}
