@@ -14,6 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   id: 27
   itemName: MainGateKey
-  icon: {fileID: 21300000, guid: a9bdf94141cf47649b7dc162f31b4c84, type: 3}
+  icon: {fileID: 21300000, guid: a433966b3476bdb4da0b0ed98796a0f7, type: 3}
   prefab: {fileID: 4548039093080237209, guid: 24a28a866b1d0d0438f6541a12f46032, type: 3}
   throwSpeed: 5

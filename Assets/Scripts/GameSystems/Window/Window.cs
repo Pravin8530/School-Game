@@ -37,7 +37,7 @@ public class Window : MonoBehaviour
         Release(point, normal, power);
         if (debrisLifetime > 0) StartCoroutine(Settle());
         if (AddressablesAudioManager.Instance)
-            AddressablesAudioManager.Instance.PlaySfx("WindowBreaking");
+            AddressablesAudioManager.Instance.PlaySfxAtPosition("WindowBreaking", transform.position);
         var sound = FindFirstObjectByType<SoundManager>();
         if (sound) sound.MakeNoise(transform.position, 15f, true, Color.green);
     }

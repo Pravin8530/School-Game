@@ -4269,9 +4269,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DoorController
   openAngle: 90
   speed: 120
+  rattleSpeed: 25
+  rattleAngle: 3
+  rattleTimer: 0
   isOpen: 0
   isMoving: 0
   isDoorLocked: 0
+  isRattling: 0
   lockedDoorAnimation: {fileID: 0}
   requiredKeyID: key_012
 --- !u!1 &3528862938504905105
@@ -4644,9 +4648,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3f95292e072006544bd078a104b71a80, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Pickable
+  handPivot: {x: 0, y: 0, z: 0}
   holdPositionOffset: {x: 0, y: 0, z: 0}
   holdRotationOffset: {x: 0, y: 0, z: 0}
-  pickUpSpeed: 5
+  pickupDuration: 0.46
+  arcHeight: 0.105
+  pullback: 0.055
+  motionStrength: 1
+  rb: {fileID: 0}
+  col: {fileID: 0}
   isPickedup: 0
 --- !u!54 &1842216686920079309
 Rigidbody:
@@ -4688,6 +4698,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WorldItem
   itemData: {fileID: 0}
+  inventoryIcon: {fileID: 21300000, guid: 5d5c95ed018671b42912917254c00000, type: 3}
+  inventoryLabel: 
 --- !u!1 &3597641552709273714
 GameObject:
   m_ObjectHideFlags: 0

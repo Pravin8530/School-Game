@@ -14,6 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   id: 10
   itemName: Pencil
-  icon: {fileID: 21300000, guid: ff7bfa7addf40784d86f62b8e4a034a6, type: 3}
+  icon: {fileID: 21300000, guid: c114f87d2b9186c49942713d208cca6b, type: 3}
   prefab: {fileID: 6725498702641637413, guid: 1a6a2869a891d264e92d9ac9fa37c7da, type: 3}
   throwSpeed: 12

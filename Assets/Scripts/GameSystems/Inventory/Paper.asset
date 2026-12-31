@@ -14,6 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   id: 17
   itemName: Paper
-  icon: {fileID: 10915, guid: 0000000000000000f000000000000000, type: 0}
+  icon: {fileID: 21300000, guid: 98c17fe316657cc46bc9dc0feb21112d, type: 3}
   prefab: {fileID: 1074833846882464418, guid: e1c9c4c5b4cb20c40864b91c8cd3e8cf, type: 3}
   throwSpeed: 5

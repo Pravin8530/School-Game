@@ -14,6 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   id: 23
   itemName: Flag
-  icon: {fileID: 7482667652216324306, guid: b376b9679ffa1b44d8188a2856b992f4, type: 3}
+  icon: {fileID: 21300000, guid: f17bbac8851d924409f74d50bc3edfa4, type: 3}
   prefab: {fileID: 1997025767880478805, guid: 962da0b8f05439e479afde7a0133b5ed, type: 3}
   throwSpeed: 5

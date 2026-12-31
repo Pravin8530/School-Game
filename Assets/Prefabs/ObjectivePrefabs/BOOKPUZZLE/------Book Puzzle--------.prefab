@@ -436,9 +436,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 56f6432fbc0d44e4384ac3078583cbb4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Book
-  distanceFromCamera: 1.2
-  moveSpeed: 12
-  interactCooldown: 0.15
   bookShelf: {fileID: 4626201556825804144}
   bookColor: red
 --- !u!65 &4658819053114992647
@@ -489,6 +486,43 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
+--- !u!114 &7593046100450000060
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1525199275590107550}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3f95292e072006544bd078a104b71a80, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Pickable
+  handPivot: {x: 0, y: 0, z: 0}
+  holdPositionOffset: {x: 0, y: 0, z: 0}
+  holdRotationOffset: {x: 0, y: 0, z: 0}
+  pickupDuration: 0.46
+  arcHeight: 0.105
+  pullback: 0.055
+  motionStrength: 1
+  rb: {fileID: 0}
+  col: {fileID: 0}
+  isPickedup: 0
+--- !u!114 &7593046100450000061
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1525199275590107550}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b4166f27dfe39b14d9149b1378f9a63c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WorldItem
+  itemData: {fileID: 11400000, guid: 7d32a6e67e7359a4a9e6af1fbd01f262, type: 2}
+  inventoryIcon: {fileID: 21300000, guid: 2550d891b7c05b14db2b050cc273d80a, type: 3}
+  inventoryLabel: 
 --- !u!1 &3000813181569045427
 GameObject:
   m_ObjectHideFlags: 0
@@ -2091,9 +2125,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 56f6432fbc0d44e4384ac3078583cbb4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Book
-  distanceFromCamera: 1.2
-  moveSpeed: 12
-  interactCooldown: 0.15
   bookShelf: {fileID: 4626201556825804144}
   bookColor: green
 --- !u!65 &8421799524258826279
@@ -2144,6 +2175,43 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
+--- !u!114 &7593046100450000040
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3577023043427002148}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3f95292e072006544bd078a104b71a80, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Pickable
+  handPivot: {x: 0, y: 0, z: 0}
+  holdPositionOffset: {x: 0, y: 0, z: 0}
+  holdRotationOffset: {x: 0, y: 0, z: 0}
+  pickupDuration: 0.46
+  arcHeight: 0.105
+  pullback: 0.055
+  motionStrength: 1
+  rb: {fileID: 0}
+  col: {fileID: 0}
+  isPickedup: 0
+--- !u!114 &7593046100450000041
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3577023043427002148}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b4166f27dfe39b14d9149b1378f9a63c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WorldItem
+  itemData: {fileID: 11400000, guid: 5390c124366fd784898f4d2129481649, type: 2}
+  inventoryIcon: {fileID: 21300000, guid: fcce4423aff5bf34589ce96d80945309, type: 3}
+  inventoryLabel: 
 --- !u!1 &3600263321823320782
 GameObject:
   m_ObjectHideFlags: 0
@@ -2518,9 +2586,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 56f6432fbc0d44e4384ac3078583cbb4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Book
-  distanceFromCamera: 1.2
-  moveSpeed: 12
-  interactCooldown: 0.15
   bookShelf: {fileID: 4626201556825804144}
   bookColor: dark blue
 --- !u!65 &1546983917003209996
@@ -2571,6 +2636,43 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
+--- !u!114 &7593046100450000030
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3600263321823320782}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3f95292e072006544bd078a104b71a80, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Pickable
+  handPivot: {x: 0, y: 0, z: 0}
+  holdPositionOffset: {x: 0, y: 0, z: 0}
+  holdRotationOffset: {x: 0, y: 0, z: 0}
+  pickupDuration: 0.46
+  arcHeight: 0.105
+  pullback: 0.055
+  motionStrength: 1
+  rb: {fileID: 0}
+  col: {fileID: 0}
+  isPickedup: 0
+--- !u!114 &7593046100450000031
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3600263321823320782}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b4166f27dfe39b14d9149b1378f9a63c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WorldItem
+  itemData: {fileID: 11400000, guid: e3d70960734d44049bda55fb6293032b, type: 2}
+  inventoryIcon: {fileID: 21300000, guid: 1da11cab168d469409de63c903d6b499, type: 3}
+  inventoryLabel: 
 --- !u!1 &4037613012134954521
 GameObject:
   m_ObjectHideFlags: 0
@@ -3046,8 +3148,6 @@ MonoBehaviour:
   - {fileID: 6530643187259015641}
   - {fileID: 3875073575435936074}
   - {fileID: 4501286710658885663}
-  dropDistance: 0.65
-  shelfClampRadius: 0.75
   passwordText: {fileID: 7451156212626718115}
   drawer: {fileID: 4782856639391557769}
   drawerOpenPosition: {fileID: 4061905366524187403}
@@ -3501,9 +3601,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 56f6432fbc0d44e4384ac3078583cbb4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Book
-  distanceFromCamera: 1.2
-  moveSpeed: 12
-  interactCooldown: 0.15
   bookShelf: {fileID: 4626201556825804144}
   bookColor: purple
 --- !u!65 &8746436172304597865
@@ -3554,6 +3651,43 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
+--- !u!114 &7593046100450000070
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6152324964532622798}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3f95292e072006544bd078a104b71a80, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Pickable
+  handPivot: {x: 0, y: 0, z: 0}
+  holdPositionOffset: {x: 0, y: 0, z: 0}
+  holdRotationOffset: {x: 0, y: 0, z: 0}
+  pickupDuration: 0.46
+  arcHeight: 0.105
+  pullback: 0.055
+  motionStrength: 1
+  rb: {fileID: 0}
+  col: {fileID: 0}
+  isPickedup: 0
+--- !u!114 &7593046100450000071
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6152324964532622798}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b4166f27dfe39b14d9149b1378f9a63c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WorldItem
+  itemData: {fileID: 11400000, guid: 998ed6f9c9309e84aa459a3b698368ed, type: 2}
+  inventoryIcon: {fileID: 21300000, guid: 2774b9ecb9561a14bbab5cde4e3a2213, type: 3}
+  inventoryLabel: 
 --- !u!1 &6295057896367018703
 GameObject:
   m_ObjectHideFlags: 0
@@ -3990,9 +4124,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 56f6432fbc0d44e4384ac3078583cbb4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Book
-  distanceFromCamera: 1.2
-  moveSpeed: 12
-  interactCooldown: 0.15
   bookShelf: {fileID: 4626201556825804144}
   bookColor: yellow
 --- !u!65 &736338355527870164
@@ -4043,6 +4174,43 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
+--- !u!114 &7593046100450000050
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7086282029689580267}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3f95292e072006544bd078a104b71a80, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Pickable
+  handPivot: {x: 0, y: 0, z: 0}
+  holdPositionOffset: {x: 0, y: 0, z: 0}
+  holdRotationOffset: {x: 0, y: 0, z: 0}
+  pickupDuration: 0.46
+  arcHeight: 0.105
+  pullback: 0.055
+  motionStrength: 1
+  rb: {fileID: 0}
+  col: {fileID: 0}
+  isPickedup: 0
+--- !u!114 &7593046100450000051
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7086282029689580267}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b4166f27dfe39b14d9149b1378f9a63c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WorldItem
+  itemData: {fileID: 11400000, guid: 25fa12f606906564da330ced9a6b095c, type: 2}
+  inventoryIcon: {fileID: 21300000, guid: 19911492757f7464e93bc7572eb91499, type: 3}
+  inventoryLabel: 
 --- !u!1 &7095357034295952866
 GameObject:
   m_ObjectHideFlags: 0
@@ -5239,9 +5407,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 56f6432fbc0d44e4384ac3078583cbb4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Book
-  distanceFromCamera: 1.2
-  moveSpeed: 12
-  interactCooldown: 0.15
   bookShelf: {fileID: 4626201556825804144}
   bookColor: black
 --- !u!65 &201409005009185848
@@ -5305,6 +5470,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WorldItem
   itemData: {fileID: 11400000, guid: 4893e73423faa174996442cc80c1c3b9, type: 2}
+  inventoryIcon: {fileID: 21300000, guid: 9d6e6b2b89b401c43b4c5193ebe66733, type: 3}
+  inventoryLabel: 
 --- !u!114 &6732816667187159194
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5317,9 +5484,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3f95292e072006544bd078a104b71a80, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Pickable
+  handPivot: {x: 0, y: 0, z: 0}
   holdPositionOffset: {x: 0, y: 0, z: 0}
   holdRotationOffset: {x: 0, y: 0, z: 0}
-  pickUpSpeed: 20
+  pickupDuration: 0.46
+  arcHeight: 0.105
+  pullback: 0.055
+  motionStrength: 1
   rb: {fileID: 0}
   col: {fileID: 0}
   isPickedup: 0
@@ -5485,6 +5656,12 @@ PrefabInstance:
       propertyPath: m_VersionIndex
       value: 2448
       objectReference: {fileID: 0}
+    - target: {fileID: 7593046100450000021, guid: bd6ead5478036f54fb1f996ad5ef2013,
+        type: 3}
+      propertyPath: inventoryIcon
+      value: 
+      objectReference: {fileID: 21300000, guid: dc36a212a431d3d4ea350ebc4f03bf32,
+        type: 3}
     - target: {fileID: 9181541516548294788, guid: bd6ead5478036f54fb1f996ad5ef2013,
         type: 3}
       propertyPath: m_IsTrigger
@@ -5513,158 +5690,3 @@ Transform:
     type: 3}
   m_PrefabInstance: {fileID: 3134347402414482162}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &7593046100450000060
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1525199275590107550}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3f95292e072006544bd078a104b71a80, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Pickable
-  holdPositionOffset: {x: 0, y: 0, z: 0}
-  holdRotationOffset: {x: 0, y: 0, z: 0}
-  pickUpSpeed: 20
-  rb: {fileID: 0}
-  col: {fileID: 0}
-  isPickedup: 0
---- !u!114 &7593046100450000061
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1525199275590107550}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b4166f27dfe39b14d9149b1378f9a63c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WorldItem
-  itemData: {fileID: 11400000, guid: 7d32a6e67e7359a4a9e6af1fbd01f262, type: 2}
---- !u!114 &7593046100450000040
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3577023043427002148}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3f95292e072006544bd078a104b71a80, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Pickable
-  holdPositionOffset: {x: 0, y: 0, z: 0}
-  holdRotationOffset: {x: 0, y: 0, z: 0}
-  pickUpSpeed: 20
-  rb: {fileID: 0}
-  col: {fileID: 0}
-  isPickedup: 0
---- !u!114 &7593046100450000041
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3577023043427002148}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b4166f27dfe39b14d9149b1378f9a63c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WorldItem
-  itemData: {fileID: 11400000, guid: 5390c124366fd784898f4d2129481649, type: 2}
---- !u!114 &7593046100450000030
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3600263321823320782}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3f95292e072006544bd078a104b71a80, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Pickable
-  holdPositionOffset: {x: 0, y: 0, z: 0}
-  holdRotationOffset: {x: 0, y: 0, z: 0}
-  pickUpSpeed: 20
-  rb: {fileID: 0}
-  col: {fileID: 0}
-  isPickedup: 0
---- !u!114 &7593046100450000031
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3600263321823320782}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b4166f27dfe39b14d9149b1378f9a63c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WorldItem
-  itemData: {fileID: 11400000, guid: e3d70960734d44049bda55fb6293032b, type: 2}
---- !u!114 &7593046100450000070
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6152324964532622798}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3f95292e072006544bd078a104b71a80, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Pickable
-  holdPositionOffset: {x: 0, y: 0, z: 0}
-  holdRotationOffset: {x: 0, y: 0, z: 0}
-  pickUpSpeed: 20
-  rb: {fileID: 0}
-  col: {fileID: 0}
-  isPickedup: 0
---- !u!114 &7593046100450000071
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6152324964532622798}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b4166f27dfe39b14d9149b1378f9a63c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WorldItem
-  itemData: {fileID: 11400000, guid: 998ed6f9c9309e84aa459a3b698368ed, type: 2}
---- !u!114 &7593046100450000050
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7086282029689580267}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3f95292e072006544bd078a104b71a80, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Pickable
-  holdPositionOffset: {x: 0, y: 0, z: 0}
-  holdRotationOffset: {x: 0, y: 0, z: 0}
-  pickUpSpeed: 20
-  rb: {fileID: 0}
-  col: {fileID: 0}
-  isPickedup: 0
---- !u!114 &7593046100450000051
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7086282029689580267}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b4166f27dfe39b14d9149b1378f9a63c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WorldItem
-  itemData: {fileID: 11400000, guid: 25fa12f606906564da330ced9a6b095c, type: 2}

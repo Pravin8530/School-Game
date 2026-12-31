@@ -387,9 +387,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3f95292e072006544bd078a104b71a80, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Pickable
+  handPivot: {x: 0, y: 0, z: 0}
   holdPositionOffset: {x: 0, y: 0, z: 0}
   holdRotationOffset: {x: 0, y: 0, z: 0}
-  pickUpSpeed: 20
+  pickupDuration: 0.46
+  arcHeight: 0.105
+  pullback: 0.055
+  motionStrength: 1
+  rb: {fileID: 0}
+  col: {fileID: 0}
   isPickedup: 0
 --- !u!65 &6251604016081443852
 BoxCollider:
@@ -452,3 +458,5 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WorldItem
   itemData: {fileID: 11400000, guid: c444db4e0d35a1c4c9519cfffade277e, type: 2}
+  inventoryIcon: {fileID: 21300000, guid: f17bbac8851d924409f74d50bc3edfa4, type: 3}
+  inventoryLabel: 

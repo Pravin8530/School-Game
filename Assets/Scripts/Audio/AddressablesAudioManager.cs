@@ -115,6 +115,43 @@ public class AddressablesAudioManager : MonoBehaviour
         musicSource.volume = startVolume; 
 
     }
+ 
 
+ public void PlaySfxAtPosition(string clipName, Vector3 position)
+{
+    Addressables.LoadAssetAsync<AudioClip>(clipName).Completed += handle =>
+    {
+        if (handle.Status == AsyncOperationStatus.Succeeded)
+        {
+            GameObject audioObject = new GameObject("TemporaryAudio");
+            audioObject.transform.position = position;
+
+            AudioSource source = audioObject.AddComponent<AudioSource>();
+
+            source.clip = handle.Result;
+            source.spatialBlend = 1f;
+            source.Play();
+
+            StartCoroutine(DestroyAudioAfterPlay(
+                audioObject, handle.Result.length, handle
+            ));
+        }
+        else
+        {
+            Addressables.Release(handle);
+        }
+    };
+}
+
+private IEnumerator DestroyAudioAfterPlay(
+    GameObject audioObject,
+    float duration,
+    AsyncOperationHandle<AudioClip> handle)
+{
+    yield return new WaitForSeconds(duration);
+
+    Destroy(audioObject);
+    Addressables.Release(handle);
+}
 
 }

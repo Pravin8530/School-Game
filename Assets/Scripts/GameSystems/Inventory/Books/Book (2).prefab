@@ -374,10 +374,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 56f6432fbc0d44e4384ac3078583cbb4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Book
-  moveSpeed: 12
-  distanceFromCamera: 1.2
   bookShelf: {fileID: 0}
-  isHolding: 0
   bookColor: sky blue
 --- !u!65 &9181541516548294788
 BoxCollider:
@@ -439,9 +436,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3f95292e072006544bd078a104b71a80, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Pickable
+  handPivot: {x: 0, y: 0, z: 0}
   holdPositionOffset: {x: 0, y: 0, z: 0}
   holdRotationOffset: {x: 0, y: 0, z: 0}
-  pickUpSpeed: 20
+  pickupDuration: 0.46
+  arcHeight: 0.105
+  pullback: 0.055
+  motionStrength: 1
   rb: {fileID: 0}
   col: {fileID: 0}
   isPickedup: 0
@@ -458,3 +459,5 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WorldItem
   itemData: {fileID: 11400000, guid: 13fa6e91a90c6ec468d26b3ce67873a6, type: 2}
+  inventoryIcon: {fileID: 21300000, guid: dc36a212a431d3d4ea350ebc4f03bf32, type: 3}
+  inventoryLabel: 

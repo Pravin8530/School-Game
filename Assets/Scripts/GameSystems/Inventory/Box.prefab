@@ -127,10 +127,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3f95292e072006544bd078a104b71a80, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Pickable
-  playerHand: {fileID: 0}
-  pickUpSpeed: 20
+  handPivot: {x: 0, y: 0, z: 0}
+  holdPositionOffset: {x: 0, y: 0, z: 0}
+  holdRotationOffset: {x: 0, y: 0, z: 0}
+  pickupDuration: 0.46
+  arcHeight: 0.105
+  pullback: 0.055
+  motionStrength: 1
+  rb: {fileID: 0}
+  col: {fileID: 0}
   isPickedup: 0
-  forceSpeed: 5
 --- !u!54 &6503048609198997305
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -171,3 +177,5 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WorldItem
   itemData: {fileID: 11400000, guid: 96b9bad3dd06a054a9590571629b6113, type: 2}
+  inventoryIcon: {fileID: 21300000, guid: dc3ddaa4c846f754383b3c41b4d2d6a9, type: 3}
+  inventoryLabel: 
