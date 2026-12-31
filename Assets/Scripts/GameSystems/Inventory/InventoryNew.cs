@@ -13,22 +13,36 @@ public class InventoryNew : MonoBehaviour
     public int selectedSlot = -1;
 
 
+    private Pickable incoming;
+    private int previousSlot;
+
+    public bool BeginPickup(Pickable item)
+    {
+        if (incoming || System.Array.IndexOf(slots, null) < 0) return false;
+
+        incoming = item;
+        previousSlot = selectedSlot;
+        var previous = HeldObject;
+        selectedSlot = -1;
+        if (previous) previous.SetActive(false);
+        return true;
+    }
+
+    public void CancelPickup(Pickable item)
+    {
+        if (incoming != item) return;
+        incoming = null;
+        SelectSlot(previousSlot);
+    }
+
     public bool AddItem(ItemData item, GameObject objectToStore)
     {
         for (int i = 0; i < slots.Length; i++)
         {
             if (slots[i] == null)
             {
-                // Hide whatever is currently in hand
-                if (selectedSlot != -1)
-                {
-                    GameObject oldItem = heldObjects[selectedSlot];
-
-                    if (oldItem != null)
-                    {
-                        oldItem.SetActive(false);
-                    }
-                }
+                incoming = null;
+                if (HeldObject) HeldObject.SetActive(false);
 
                 // Store new item
                 slots[i] = item;
@@ -67,6 +81,7 @@ public class InventoryNew : MonoBehaviour
 
     public void SelectSlot(int slot)
     {
+        if (incoming) return;
         if (slot < 0 || slot >= slots.Length)
             return;
 
@@ -246,4 +261,5 @@ public class InventoryNew : MonoBehaviour
     }
 
 }
+
 

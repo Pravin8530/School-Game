@@ -26,6 +26,7 @@ public class Pickable : MonoBehaviour, IPickable
     public Vector3 HoldPositionOffset => holdPositionOffset;
     public Vector3 HoldRotationOffset => holdRotationOffset;
     private Coroutine pickupRoutine;
+    private InventoryNew pendingInventory;
 
     protected void Awake()
     {
@@ -41,6 +42,14 @@ public class Pickable : MonoBehaviour, IPickable
         if (player && player.currentState == PlayerStateManager.PlayerState.HasImportantItem) return;
 
         if (TryGetComponent<Book>(out var book) && !book.Take(hand)) return;
+
+        var inventory = hand.GetComponentInParent<InventoryNew>();
+        if (inventory && TryGetComponent<WorldItem>(out var item))
+        {
+            if (!item.itemData || !inventory.BeginPickup(this)) return;
+            pendingInventory = inventory;
+        }
+
         isPickedup = true;
         if (player) player.SetState(PlayerStateManager.PlayerState.HoldingItem);
         if (AddressablesAudioManager.Instance) AddressablesAudioManager.Instance.PlaySfx("PickUp");
@@ -74,10 +83,10 @@ public class Pickable : MonoBehaviour, IPickable
         pickupRoutine = null;
 
         // Only register the key after the inventory accepts it.
-        if (inventory && TryGetComponent<WorldItem>(out var item))
+        if (pendingInventory)
         {
-            bool stored = inventory.AddItem(item.itemData, gameObject);
-            if (!stored)
+            if (!TryGetComponent<WorldItem>(out var item) || !item.itemData ||
+                !inventory.AddItem(item.itemData, gameObject))
             {
                 transform.SetParent(null, true);
                 ResetPickup();
@@ -85,12 +94,20 @@ public class Pickable : MonoBehaviour, IPickable
             }
         }
 
+        pendingInventory = null;
         if (TryGetComponent<KeyItem>(out var key))
             KeyItem.RegisterKey(key.keyID);
     }
 
+    private void OnDisable()
+    {
+        if (pendingInventory) ResetPickup();
+    }
+
     public void ResetPickup()
     {
+        if (pendingInventory) pendingInventory.CancelPickup(this);
+        pendingInventory = null;
         if (pickupRoutine != null) StopCoroutine(pickupRoutine);
         pickupRoutine = null;
         isPickedup = false;
@@ -103,6 +120,7 @@ public class Pickable : MonoBehaviour, IPickable
         rb.angularVelocity = Vector3.zero;
     }
 }
+
 
 
 
